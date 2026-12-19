@@ -141,6 +141,9 @@ export interface NotificationSettingsOut {
   smtp_from: string;
   smtp_password_configured: boolean;
   public_booking_base_url: string;
+  webhook_url: string;
+  webhook_enabled: boolean;
+  webhook_events: string[];
 }
 
 export interface NotificationSettingsUpdate {
@@ -560,8 +563,8 @@ export type RetentionCategory = "cv_file" | "interview_audio" | "onboarding_docu
 
 export interface RetentionPreviewItem {
   category: RetentionCategory;
-  record_id: number;
   label: string;
+  record_id: number;
   expires_at: string;
   days_remaining: number;
   is_expired: boolean;

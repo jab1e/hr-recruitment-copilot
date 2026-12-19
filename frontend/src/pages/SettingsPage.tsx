@@ -25,8 +25,12 @@ export function SettingsPage() {
     smtp_from: "",
     smtp_password_configured: false,
     public_booking_base_url: "http://127.0.0.1:5173/booking",
+    webhook_url: "",
+    webhook_enabled: false,
+    webhook_events: ["escalation", "burnout_high_risk", "onboarding_upload"],
   });
   const [smtpPassword, setSmtpPassword] = useState("");
+  const [testEmailTo, setTestEmailTo] = useState("");
   const [newUser, setNewUser] = useState<{ name: string; email: string; password: string; role: Role }>({
     name: "",
     email: "",
@@ -104,12 +108,44 @@ export function SettingsPage() {
         smtp_user: notif.smtp_user,
         smtp_from: notif.smtp_from,
         public_booking_base_url: notif.public_booking_base_url,
+        webhook_url: notif.webhook_url,
+        webhook_enabled: notif.webhook_enabled,
+        webhook_events: notif.webhook_events,
         ...(smtpPassword ? { smtp_password: smtpPassword } : {}),
       }),
     });
     setNotif(updated);
     setSmtpPassword("");
-    setStatusMsg("Pengaturan notifikasi berhasil disimpan.");
+    setStatusMsg("Pengaturan notifikasi & webhook berhasil disimpan.");
+  }
+
+  async function sendTestEmailNow() {
+    if (!testEmailTo.trim()) {
+      setStatusMsg("Masukkan alamat email tujuan untuk tes SMTP.");
+      return;
+    }
+    const res = await apiFetch<{ ok: boolean; message: string }>("/settings/notifications/test-email", {
+      method: "POST",
+      body: JSON.stringify({ to_email: testEmailTo.trim() }),
+    });
+    setStatusMsg(res.message);
+  }
+
+  async function sendTestWebhookNow() {
+    const res = await apiFetch<{ ok: boolean; message: string }>("/settings/notifications/test-webhook", {
+      method: "POST",
+    });
+    setStatusMsg(res.message);
+  }
+
+  function toggleWebhookEvent(ev: string) {
+    const exists = notif.webhook_events.includes(ev);
+    setNotif({
+      ...notif,
+      webhook_events: exists
+        ? notif.webhook_events.filter((x) => x !== ev)
+        : [...notif.webhook_events, ev],
+    });
   }
 
   async function loadUsers() {
@@ -323,9 +359,76 @@ export function SettingsPage() {
             </p>
           </label>
         </div>
-        <div className="flex gap-2">
+        <div className="pt-4 border-t border-slate-200 space-y-3">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">Webhook Alert (Slack / Google Chat / WhatsApp Bridge)</h3>
+            <p className="text-xs text-slate-500">
+              Kirim notifikasi real-time ke channel tim HR saat event penting terjadi.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="inline-flex items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={notif.webhook_enabled}
+                onChange={(e) => setNotif({ ...notif, webhook_enabled: e.target.checked })}
+                className="rounded border-slate-300 text-indigo-600"
+              />
+              Aktifkan Webhook Alert
+            </label>
+          </div>
+          <input
+            placeholder="https://hooks.slack.com/services/... atau endpoint webhook WA"
+            value={notif.webhook_url}
+            onChange={(e) => setNotif({ ...notif, webhook_url: e.target.value })}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <div className="flex flex-wrap gap-4 text-xs text-slate-700">
+            {[
+              { id: "escalation", label: "Eskalasi Jadwal Kandidat" },
+              { id: "burnout_high_risk", label: "Anomali Burnout Risiko Tinggi" },
+              { id: "onboarding_upload", label: "Dokumen Onboarding Masuk" },
+            ].map((item) => (
+              <label key={item.id} className="inline-flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={notif.webhook_events.includes(item.id)}
+                  onChange={() => toggleWebhookEvent(item.id)}
+                  className="rounded border-slate-300 text-indigo-600"
+                />
+                {item.label}
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-2">
           <button type="submit" className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
             Simpan Pengaturan Notifikasi
+          </button>
+          <button
+            type="button"
+            onClick={sendTestWebhookNow}
+            className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium hover:bg-slate-50"
+          >
+            Tes Webhook
+          </button>
+        </div>
+
+        <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center gap-2">
+          <input
+            type="email"
+            placeholder="email-tujuan@kantor.local"
+            value={testEmailTo}
+            onChange={(e) => setTestEmailTo(e.target.value)}
+            className="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <button
+            type="button"
+            onClick={sendTestEmailNow}
+            className="px-4 py-2 rounded-lg border border-indigo-200 text-indigo-700 text-sm font-medium hover:bg-indigo-50"
+          >
+            Kirim Email Tes
           </button>
         </div>
       </form>

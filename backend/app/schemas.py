@@ -285,6 +285,11 @@ class NotificationSettingsOut(BaseModel):
     smtp_from: str = ""
     smtp_password_configured: bool = False
     public_booking_base_url: str = "http://127.0.0.1:5173/booking"
+    webhook_url: str = ""
+    webhook_enabled: bool = False
+    webhook_events: list[str] = Field(
+        default_factory=lambda: ["escalation", "burnout_high_risk", "onboarding_upload"]
+    )
 
 
 class NotificationSettingsUpdate(BaseModel):
@@ -294,6 +299,20 @@ class NotificationSettingsUpdate(BaseModel):
     smtp_from: str | None = None
     smtp_password: str | None = None
     public_booking_base_url: str | None = None
+    webhook_url: str | None = None
+    webhook_enabled: bool | None = None
+    webhook_events: list[str] | None = None
+
+
+class TestEmailIn(BaseModel):
+    to_email: str = Field(min_length=3, max_length=255)
+
+
+class NotificationTestOut(BaseModel):
+    ok: bool
+    channel: str
+    mode: str
+    message: str
 
 
 # ---- Audit ----

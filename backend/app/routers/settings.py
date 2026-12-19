@@ -20,10 +20,17 @@ from app.schemas import (
     AuditLogOut,
     NotificationSettingsOut,
     NotificationSettingsUpdate,
+    NotificationTestOut,
     RetentionPreviewOut,
     RetentionSettings,
+    TestEmailIn,
 )
 from app.security import require_roles
+from app.services.notification_service import (
+    DEFAULT_WEBHOOK_EVENTS,
+    send_test_email,
+    send_test_webhook,
+)
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 
@@ -120,6 +127,9 @@ def update_retention_settings(
 
 
 def _notification_settings_payload(saved: dict) -> NotificationSettingsOut:
+    webhook_events = saved.get("webhook_events")
+    if webhook_events is None:
+        webhook_events = DEFAULT_WEBHOOK_EVENTS
     return NotificationSettingsOut(
         smtp_host=saved.get("smtp_host", os.getenv("SMTP_HOST", "")),
         smtp_port=int(saved.get("smtp_port", os.getenv("SMTP_PORT", "587") or 587)),
@@ -130,6 +140,9 @@ def _notification_settings_payload(saved: dict) -> NotificationSettingsOut:
             "public_booking_base_url",
             os.getenv("PUBLIC_BOOKING_BASE_URL", "http://127.0.0.1:5173/booking"),
         ),
+        webhook_url=str(saved.get("webhook_url", os.getenv("WEBHOOK_URL", "")) or ""),
+        webhook_enabled=bool(saved.get("webhook_enabled", False)),
+        webhook_events=list(webhook_events),
     )
 
 
@@ -172,6 +185,62 @@ def update_notification_settings(
     )
     db.commit()
     return _notification_settings_payload(current)
+
+
+@router.post(
+    "/notifications/test-email",
+    response_model=NotificationTestOut,
+    dependencies=_HR_ONLY,
+)
+def test_notification_email(
+    payload: TestEmailIn,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(require_roles(UserRole.HR_ADMIN))],
+) -> NotificationTestOut:
+    """Kirim email tes SMTP (atau catat simulasi bila belum dikonfigurasi)."""
+    result = send_test_email(db, payload.to_email)
+    db.add(
+        AuditLog(
+            actor_id=current_user.id,
+            action="notification_test_email",
+            target_type="system_setting",
+            details_json={
+                "to_email": payload.to_email,
+                "channel": "smtp",
+                "mode": result["mode"],
+                "ok": result["ok"],
+            },
+        )
+    )
+    db.commit()
+    return NotificationTestOut(**result)
+
+
+@router.post(
+    "/notifications/test-webhook",
+    response_model=NotificationTestOut,
+    dependencies=_HR_ONLY,
+)
+def test_notification_webhook(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(require_roles(UserRole.HR_ADMIN))],
+) -> NotificationTestOut:
+    """Kirim pesan tes ke webhook yang tersimpan."""
+    result = send_test_webhook(db)
+    db.add(
+        AuditLog(
+            actor_id=current_user.id,
+            action="notification_test_webhook",
+            target_type="system_setting",
+            details_json={
+                "channel": "webhook",
+                "mode": result["mode"],
+                "ok": result["ok"],
+            },
+        )
+    )
+    db.commit()
+    return NotificationTestOut(**result)
 
 
 @router.post("/ai/test", dependencies=_HR_ONLY)

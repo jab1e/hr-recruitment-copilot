@@ -121,4 +121,16 @@ def save_onboarding_upload(
 
     db.commit()
     db.refresh(doc)
+    try:
+        from app.services.notification_service import dispatch_webhook_event
+
+        dispatch_webhook_event(
+            db,
+            "onboarding_upload",
+            "Dokumen Onboarding Masuk",
+            f"{case.employee_name} mengunggah dokumen '{doc.label}' ({doc.original_filename}).",
+            {"case_id": case.id, "doc_id": doc.id, "doc_type": doc.doc_type},
+        )
+    except Exception:  # noqa: BLE001
+        pass
     return doc

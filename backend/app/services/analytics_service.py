@@ -626,4 +626,17 @@ def analyze_attendance_file(
     )
     db.commit()
     db.refresh(report)
+    if high_risk_count > 0:
+        try:
+            from app.services.notification_service import dispatch_webhook_event
+
+            dispatch_webhook_event(
+                db,
+                "burnout_high_risk",
+                "Anomali Burnout Risiko Tinggi",
+                f"Laporan '{report.title}' ({period_label}) mendeteksi {high_risk_count} karyawan berisiko tinggi.",
+                {"report_id": report.id, "high_risk_count": high_risk_count, "period_label": period_label},
+            )
+        except Exception:  # noqa: BLE001
+            pass
     return report

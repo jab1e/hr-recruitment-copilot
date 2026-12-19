@@ -461,6 +461,18 @@ def send_followup_reminder(
         invite.status = "escalated_to_hr"
         invite.escalation_reason = ESCALATION_REASON_FOLLOWUP
         _audit(db, AuditAction.ESCALATED_TO_HR, invite, actor_id, {"source": "followup"})
+        try:
+            from app.services.notification_service import dispatch_webhook_event
+
+            dispatch_webhook_event(
+                db,
+                "escalation",
+                "Eskalasi Undangan Interview",
+                f"Undangan #{invite.id} dieskalasi ke HR: {ESCALATION_REASON_FOLLOWUP}",
+                {"invite_id": invite.id, "job_id": invite.job_id, "source": "followup"},
+            )
+        except Exception:  # noqa: BLE001
+            pass
         candidate = db.get(Candidate, invite.candidate_id)
         sender.send(
             db,
@@ -502,6 +514,18 @@ def handle_candidate_message(
             None,
             {"source": "candidate_message", "topic": keyword},
         )
+        try:
+            from app.services.notification_service import dispatch_webhook_event
+
+            dispatch_webhook_event(
+                db,
+                "escalation",
+                "Eskalasi Topik Sensitif",
+                f"Undangan #{invite.id} dieskalasi ke HR karena topik '{keyword}'.",
+                {"invite_id": invite.id, "job_id": invite.job_id, "topic": keyword},
+            )
+        except Exception:  # noqa: BLE001
+            pass
         (provider or get_notification_provider(db)).send(
             db,
             invite,
