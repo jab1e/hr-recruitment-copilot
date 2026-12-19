@@ -677,3 +677,113 @@ class CompanyProfileUpdate(BaseModel):
     company_website: str | None = None
     hr_signer_name: str | None = None
     hr_signer_title: str | None = None
+
+
+class EmployeeCreate(BaseModel):
+    full_name: str = Field(min_length=1, max_length=255)
+    email: str | None = None
+    phone: str | None = None
+    position_title: str = Field(min_length=1, max_length=255)
+    department: str | None = None
+    employment_type: Literal["pkwt", "pkwtt", "probation", "intern"] = "pkwt"
+    status: Literal["active", "resigned", "terminated"] = "active"
+    start_date: str = Field(min_length=10, max_length=50)
+    probation_end_date: str | None = None
+    contract_end_date: str | None = None
+    annual_leave_quota: int = Field(default=12, ge=0, le=60)
+    manager_id: int | None = None
+
+
+class EmployeeUpdate(BaseModel):
+    full_name: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    position_title: str | None = None
+    department: str | None = None
+    employment_type: Literal["pkwt", "pkwtt", "probation", "intern"] | None = None
+    status: Literal["active", "resigned", "terminated"] | None = None
+    probation_end_date: str | None = None
+    contract_end_date: str | None = None
+    annual_leave_quota: int | None = Field(default=None, ge=0, le=60)
+    manager_id: int | None = None
+
+
+class EmployeeOut(BaseModel):
+    id: int
+    employee_code: str
+    onboarding_case_id: int | None = None
+    full_name: str
+    email: str | None = None
+    phone: str | None = None
+    position_title: str
+    department: str | None = None
+    employment_type: str
+    status: str
+    start_date: str
+    probation_end_date: str | None = None
+    contract_end_date: str | None = None
+    annual_leave_quota: int = 12
+    manager_id: int | None = None
+    reminder_h30_sent_at: datetime | None = None
+    reminder_h7_sent_at: datetime | None = None
+    created_by: int
+    created_at: datetime
+    days_to_contract_end: int | None = None
+    days_to_probation_end: int | None = None
+    alert_level: str | None = None
+
+
+class ConvertOnboardingIn(BaseModel):
+    employment_type: Literal["pkwt", "pkwtt", "probation", "intern"] = "pkwt"
+    department: str | None = None
+    probation_end_date: str | None = None
+    contract_end_date: str | None = None
+    manager_id: int | None = None
+    annual_leave_quota: int = Field(default=12, ge=0, le=60)
+
+
+class ContractReminderRunOut(BaseModel):
+    scanned: int = 0
+    h30_sent: int = 0
+    h7_sent: int = 0
+
+
+class LeaveRequestCreate(BaseModel):
+    employee_id: int
+    leave_type: Literal["annual", "sick", "unpaid", "special"]
+    start_date: str = Field(min_length=10, max_length=50)
+    end_date: str = Field(min_length=10, max_length=50)
+    reason: str = Field(min_length=1, max_length=2000)
+
+
+class LeaveDecisionIn(BaseModel):
+    decision: Literal["approved", "rejected"]
+    review_notes: str | None = None
+
+
+class LeaveRequestOut(BaseModel):
+    id: int
+    employee_id: int
+    employee_name: str = ""
+    leave_type: str
+    start_date: str
+    end_date: str
+    days_count: int
+    reason: str
+    status: str
+    reviewed_by: int | None = None
+    review_notes: str | None = None
+    reviewed_at: datetime | None = None
+    created_by: int
+    created_at: datetime
+
+
+class LeaveBalanceOut(BaseModel):
+    employee_id: int
+    employee_code: str
+    employee_name: str
+    year: int
+    quota_days: int
+    used_days: int
+    pending_days: int
+    remaining_days: int

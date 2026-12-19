@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { BarChart3, BookOpen, Briefcase, FileText, LogOut, Moon, Settings, ShieldAlert, ShieldCheck, Sun, UserCheck } from "lucide-react";
+import { BarChart3, BookOpen, Briefcase, CalendarDays, FileText, LogOut, Moon, Settings, ShieldAlert, ShieldCheck, Sun, UserCheck, Users } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
 
@@ -49,6 +49,28 @@ export function Layout({ children }: { children: React.ReactNode }) {
               >
                 <BarChart3 className="w-4 h-4" />
                 People Analytics
+              </Link>
+              <Link
+                to="/employees"
+                className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
+                  location.pathname === "/employees"
+                    ? "bg-indigo-50 text-indigo-700 font-medium"
+                    : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                Karyawan
+              </Link>
+              <Link
+                to="/leaves"
+                className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
+                  location.pathname === "/leaves"
+                    ? "bg-indigo-50 text-indigo-700 font-medium"
+                    : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                <CalendarDays className="w-4 h-4" />
+                Cuti
               </Link>
               {user?.role === "hr_admin" && (
                 <>

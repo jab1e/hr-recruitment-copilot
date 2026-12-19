@@ -96,6 +96,11 @@ class AuditAction:
     SURVEY_ANALYZED = "survey_analyzed"
     FEEDBACK_ASSISTED = "feedback_assisted"
     ATTENDANCE_ANALYZED = "attendance_analyzed"
+    EMPLOYEE_CREATED = "employee_created"
+    EMPLOYEE_CONVERTED = "employee_converted"
+    CONTRACT_REMINDER_SENT = "contract_reminder_sent"
+    LEAVE_REQUESTED = "leave_requested"
+    LEAVE_DECIDED = "leave_decided"
 
 
 class User(Base):
@@ -586,6 +591,62 @@ class AttendanceReport(Base):
     )
 
 
+class Employee(Base):
+    __tablename__ = "employees"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    employee_code: Mapped[str] = mapped_column(String(50), unique=True, index=True, nullable=False)
+    onboarding_case_id: Mapped[int | None] = mapped_column(
+        ForeignKey("onboarding_cases.id"), nullable=True
+    )
+    full_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    position_title: Mapped[str] = mapped_column(String(255), nullable=False)
+    department: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    employment_type: Mapped[str] = mapped_column(String(30), nullable=False, default="pkwt")
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="active")
+    start_date: Mapped[str] = mapped_column(String(50), nullable=False)
+    probation_end_date: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    contract_end_date: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    annual_leave_quota: Mapped[int] = mapped_column(Integer, nullable=False, default=12)
+    manager_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    reminder_h30_sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    reminder_h7_sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+
+class LeaveRequest(Base):
+    __tablename__ = "leave_requests"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    employee_id: Mapped[int] = mapped_column(
+        ForeignKey("employees.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    leave_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    start_date: Mapped[str] = mapped_column(String(50), nullable=False)
+    end_date: Mapped[str] = mapped_column(String(50), nullable=False)
+    days_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="pending")
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+
 __all__ = [
     "AttendanceReport",
     "AuditAction",
@@ -598,6 +659,7 @@ __all__ = [
     "CVFile",
     "Candidate",
     "CandidateStage",
+    "Employee",
     "FeedbackReviewDraft",
     "FollowupMessageLog",
     "HMReview",
@@ -605,6 +667,7 @@ __all__ = [
     "Interview",
     "Job",
     "JobStatus",
+    "LeaveRequest",
     "MatchTier",
     "OnboardingCase",
     "OnboardingDocument",

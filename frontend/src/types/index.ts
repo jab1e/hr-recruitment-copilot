@@ -591,3 +591,48 @@ export interface CompanyProfile {
   logo_filename: string | null;
   has_logo: boolean;
 }
+
+export interface EmployeeOut {
+  id: number;
+  employee_code: string;
+  onboarding_case_id: number | null;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  position_title: string;
+  department: string | null;
+  employment_type: "pkwt" | "pkwtt" | "probation" | "intern";
+  status: "active" | "resigned" | "terminated";
+  start_date: string;
+  probation_end_date: string | null;
+  contract_end_date: string | null;
+  annual_leave_quota: number;
+  manager_id: number | null;
+  days_to_contract_end: number | null;
+  days_to_probation_end: number | null;
+  alert_level: "h7" | "h30" | null;
+}
+
+export interface LeaveRequestOut {
+  id: number;
+  employee_id: number;
+  employee_name: string;
+  leave_type: "annual" | "sick" | "unpaid" | "special";
+  start_date: string;
+  end_date: string;
+  days_count: number;
+  reason: string;
+  status: "pending" | "approved" | "rejected";
+  review_notes: string | null;
+}
+
+export interface LeaveBalanceOut {
+  employee_id: number;
+  employee_code: string;
+  employee_name: string;
+  year: number;
+  quota_days: number;
+  used_days: number;
+  pending_days: number;
+  remaining_days: number;
+}

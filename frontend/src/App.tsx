@@ -2,6 +2,8 @@ import React from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { CompliancePage } from "./pages/CompliancePage";
+import { EmployeesPage } from "./pages/EmployeesPage";
+import { LeavesPage } from "./pages/LeavesPage";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { ThemeProvider } from "./hooks/useTheme";
 import { InterviewWorkspacePage } from "./pages/InterviewWorkspacePage";
@@ -82,6 +84,8 @@ export function App() {
               <Route path="/jobs/:id/interviews" element={<InterviewWorkspacePage />} />
               <Route path="/policies" element={<PolicyCopilotPage />} />
               <Route path="/analytics" element={<PeopleAnalyticsPage />} />
+              <Route path="/employees" element={<EmployeesPage />} />
+              <Route path="/leaves" element={<LeavesPage />} />
               <Route path="/letters" element={<LettersRoute />} />
               <Route path="/onboarding" element={<OnboardingRoute />} />
               <Route path="/settings" element={<SettingsRoute />} />
