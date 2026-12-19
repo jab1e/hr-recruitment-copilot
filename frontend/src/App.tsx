@@ -2,6 +2,7 @@ import React from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
+import { ThemeProvider } from "./hooks/useTheme";
 import { InterviewWorkspacePage } from "./pages/InterviewWorkspacePage";
 import { JobsDashboardPage } from "./pages/JobsDashboardPage";
 import { LettersPage } from "./pages/LettersPage";
@@ -57,28 +58,30 @@ function OnboardingRoute() {
 
 export function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          {/* Rute publik: kandidat dapat membuka tautan booking tanpa login. */}
-          <Route path="/booking/:token" element={<PublicBookingPage />} />
-          <Route path="/onboarding-portal/:token" element={<PublicOnboardingPage />} />
-          <Route element={<ProtectedLayout />}>
-            <Route path="/" element={<JobsDashboardPage />} />
-            <Route path="/jobs/:id/rubric" element={<RubricBuilderPage />} />
-            <Route path="/jobs/:id/screening" element={<ScreeningWorkspacePage />} />
-            <Route path="/jobs/:id/scheduling" element={<SchedulingWorkspacePage />} />
-            <Route path="/jobs/:id/interviews" element={<InterviewWorkspacePage />} />
-            <Route path="/policies" element={<PolicyCopilotPage />} />
-            <Route path="/analytics" element={<PeopleAnalyticsPage />} />
-            <Route path="/letters" element={<LettersRoute />} />
-            <Route path="/onboarding" element={<OnboardingRoute />} />
-            <Route path="/settings" element={<SettingsRoute />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* Rute publik: kandidat dapat membuka tautan booking tanpa login. */}
+            <Route path="/booking/:token" element={<PublicBookingPage />} />
+            <Route path="/onboarding-portal/:token" element={<PublicOnboardingPage />} />
+            <Route element={<ProtectedLayout />}>
+              <Route path="/" element={<JobsDashboardPage />} />
+              <Route path="/jobs/:id/rubric" element={<RubricBuilderPage />} />
+              <Route path="/jobs/:id/screening" element={<ScreeningWorkspacePage />} />
+              <Route path="/jobs/:id/scheduling" element={<SchedulingWorkspacePage />} />
+              <Route path="/jobs/:id/interviews" element={<InterviewWorkspacePage />} />
+              <Route path="/policies" element={<PolicyCopilotPage />} />
+              <Route path="/analytics" element={<PeopleAnalyticsPage />} />
+              <Route path="/letters" element={<LettersRoute />} />
+              <Route path="/onboarding" element={<OnboardingRoute />} />
+              <Route path="/settings" element={<SettingsRoute />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

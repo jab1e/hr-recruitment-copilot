@@ -1,14 +1,24 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, ClipboardList, Plus, Users } from "lucide-react";
+import { AlertTriangle, Briefcase, Calendar, ClipboardList, FileText, Plus, TrendingUp, UserCheck, Users } from "lucide-react";
 import { apiFetch } from "../api/client";
 import { useAuth } from "../hooks/useAuth";
-import type { JobWithStats, User } from "../types";
+import type { DashboardOverview, JobWithStats, User } from "../types";
+
+const FUNNEL_STAGES = [
+  { key: "new", label: "Baru", color: "bg-slate-400" },
+  { key: "screened", label: "Discreening", color: "bg-sky-500" },
+  { key: "shortlisted", label: "Shortlisted", color: "bg-indigo-500" },
+  { key: "interview", label: "Interview", color: "bg-violet-500" },
+  { key: "offer", label: "Offering", color: "bg-emerald-500" },
+] as const;
 
 export function JobsDashboardPage() {
   const { user } = useAuth();
   const isHrAdmin = user?.role === "hr_admin";
   const [jobs, setJobs] = useState<JobWithStats[]>([]);
+  const [overview, setOverview] = useState<DashboardOverview | null>(null);
+  const [loadingOverview, setLoadingOverview] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [title, setTitle] = useState("");
   const [department, setDepartment] = useState("");
@@ -22,6 +32,18 @@ export function JobsDashboardPage() {
     setJobs(data);
   }
 
+  async function loadOverview() {
+    setLoadingOverview(true);
+    try {
+      const data = await apiFetch<DashboardOverview>("/analytics/overview");
+      setOverview(data);
+    } catch {
+      setOverview(null);
+    } finally {
+      setLoadingOverview(false);
+    }
+  }
+
   async function loadHiringManagers() {
     const users = await apiFetch<User[]>("/auth/users");
     const activeHMs = users.filter((u) => u.role === "hiring_manager" && u.is_active);
@@ -30,6 +52,7 @@ export function JobsDashboardPage() {
 
   useEffect(() => {
     loadJobs();
+    loadOverview();
     if (isHrAdmin) {
       loadHiringManagers();
     }
@@ -64,15 +87,26 @@ export function JobsDashboardPage() {
     setSelectedHmId(null);
     setShowModal(false);
     loadJobs();
+    loadOverview();
   }
+
+  const totalCandidates = overview?.total_candidates ?? 0;
+  const maxFunnelCount = Math.max(
+    1,
+    ...FUNNEL_STAGES.map((s) => overview?.pipeline_funnel?.[s.key] ?? 0)
+  );
+  const strongMatch = overview?.match_tiers?.strong_match ?? 0;
+  const potentialMatch = overview?.match_tiers?.potential ?? 0;
+  const needsReview = overview?.match_tiers?.needs_review ?? 0;
+  const totalTiered = strongMatch + potentialMatch + needsReview;
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Daftar Lowongan & Pipeline</h1>
           <p className="text-sm text-slate-500">
-            Kelola rubrik kompetensi dan screening kandidat berbasis bukti CV.
+            Ringkasan eksekutif rekrutmen, funnel konversi kandidat, dan modul operasional HR.
           </p>
         </div>
         {isHrAdmin && (
@@ -85,6 +119,196 @@ export function JobsDashboardPage() {
           </button>
         )}
       </div>
+
+      {/* Alert Pills */}
+      {overview && (overview.escalated_invites > 0 || overview.high_risk_attendance_anomalies > 0) && (
+        <div className="flex flex-wrap gap-2">
+          {overview.escalated_invites > 0 && (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800">
+              <AlertTriangle className="w-3.5 h-3.5" />
+              {overview.escalated_invites} undangan jadwal perlu eskalasi HR
+            </div>
+          )}
+          {isHrAdmin && overview.high_risk_attendance_anomalies > 0 && (
+            <Link
+              to="/analytics"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800"
+            >
+              <AlertTriangle className="w-3.5 h-3.5" />
+              {overview.high_risk_attendance_anomalies} anomali burnout/absensi risiko tinggi
+            </Link>
+          )}
+        </div>
+      )}
+
+      {/* 4 KPI Summary Cards */}
+      {loadingOverview ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="bg-white border border-slate-200 rounded-xl p-4 h-24 animate-pulse"
+            />
+          ))}
+        </div>
+      ) : overview ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-start justify-between">
+              <div>
+                <p className="text-xs font-medium text-slate-500">Lowongan Aktif</p>
+                <p className="text-2xl font-bold text-slate-900 mt-1">{overview.open_jobs}</p>
+                <p className="text-xs text-slate-500 mt-1">dari {overview.total_jobs} total posisi</p>
+              </div>
+              <div className="p-2 rounded-lg bg-indigo-50 text-indigo-700">
+                <Briefcase className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-start justify-between">
+              <div>
+                <p className="text-xs font-medium text-slate-500">Total Kandidat</p>
+                <p className="text-2xl font-bold text-slate-900 mt-1">{overview.total_candidates}</p>
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1 font-medium">
+                  {strongMatch} Strong Match
+                </p>
+              </div>
+              <div className="p-2 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                <Users className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-start justify-between">
+              <div>
+                <p className="text-xs font-medium text-slate-500">Interview & Jadwal</p>
+                <p className="text-2xl font-bold text-slate-900 mt-1">{overview.total_interviews}</p>
+                <p className="text-xs text-slate-500 mt-1">
+                  {overview.finalized_scorecards} scorecard • {overview.active_invites} undangan aktif
+                </p>
+              </div>
+              <div className="p-2 rounded-lg bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">
+                <Calendar className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-start justify-between">
+              <div>
+                <p className="text-xs font-medium text-slate-500">
+                  {isHrAdmin ? "Operasional HR" : "Dokumen Kebijakan"}
+                </p>
+                <p className="text-2xl font-bold text-slate-900 mt-1">
+                  {isHrAdmin ? overview.onboarding_active : overview.total_policy_docs}
+                </p>
+                <p className="text-xs text-slate-500 mt-1">
+                  {isHrAdmin
+                    ? `${overview.total_letters} surat • ${overview.total_policy_docs} kebijakan`
+                    : "dokumen tersedia di Copilot"}
+                </p>
+              </div>
+              <div className="p-2 rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                {isHrAdmin ? <UserCheck className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
+              </div>
+            </div>
+          </div>
+
+          {/* Visual Recruitment Conversion Funnel & Match Tier Distribution */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-indigo-600" />
+                  Funnel Konversi Pipeline
+                </h2>
+                <span className="text-xs text-slate-500">
+                  Total: {totalCandidates} kandidat
+                </span>
+              </div>
+              <div className="space-y-3">
+                {FUNNEL_STAGES.map((stage) => {
+                  const count = overview.pipeline_funnel?.[stage.key] ?? 0;
+                  const widthPct = Math.round((count / maxFunnelCount) * 100);
+                  const convPct =
+                    totalCandidates > 0 ? Math.round((count / totalCandidates) * 100) : 0;
+                  return (
+                    <div key={stage.key} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-slate-700">{stage.label}</span>
+                        <span className="text-slate-500">
+                          <strong className="text-slate-900">{count}</strong> kandidat ({convPct}%)
+                        </span>
+                      </div>
+                      <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${stage.color} transition-all duration-300`}
+                          style={{ width: `${count > 0 ? Math.max(widthPct, 4) : 0}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4 flex flex-col justify-between">
+              <div className="space-y-3">
+                <h2 className="text-sm font-semibold text-slate-900">Distribusi Match Tier</h2>
+                {totalTiered === 0 ? (
+                  <p className="text-xs text-slate-500 py-6 text-center">
+                    Belum ada hasil screening CV untuk diringkas.
+                  </p>
+                ) : (
+                  <>
+                    <div className="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-100">
+                      <div
+                        className="bg-emerald-500 h-full"
+                        style={{ width: `${(strongMatch / totalTiered) * 100}%` }}
+                        title={`Strong Match: ${strongMatch}`}
+                      />
+                      <div
+                        className="bg-amber-400 h-full"
+                        style={{ width: `${(potentialMatch / totalTiered) * 100}%` }}
+                        title={`Potential: ${potentialMatch}`}
+                      />
+                      <div
+                        className="bg-slate-400 h-full"
+                        style={{ width: `${(needsReview / totalTiered) * 100}%` }}
+                        title={`Needs Review: ${needsReview}`}
+                      />
+                    </div>
+                    <div className="space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-2 text-slate-700">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                          Strong Match
+                        </span>
+                        <span className="font-semibold text-slate-900">{strongMatch}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-2 text-slate-700">
+                          <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                          Potential
+                        </span>
+                        <span className="font-semibold text-slate-900">{potentialMatch}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-2 text-slate-700">
+                          <span className="w-2.5 h-2.5 rounded-full bg-slate-400" />
+                          Needs Review
+                        </span>
+                        <span className="font-semibold text-slate-900">{needsReview}</span>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+              <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                <span>Rejected: {overview.pipeline_funnel?.rejected ?? 0}</span>
+                <span>On Hold: {overview.pipeline_funnel?.on_hold ?? 0}</span>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : null}
 
       {jobs.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">

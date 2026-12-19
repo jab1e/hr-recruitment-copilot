@@ -193,3 +193,78 @@ def test_attendance_anomaly_detection_and_rbac(client: TestClient, db_session: S
 
     # HM cannot list attendance reports
     assert client.get("/api/analytics/attendance", headers=hm_headers).status_code == 403
+
+
+def test_dashboard_overview_hr_and_hm_scoping(client: TestClient, db_session: Session):
+    from app.models import Candidate, CandidateStage, HRLetter, Job, JobStatus, OnboardingCase, User
+
+    seed_default_users(db_session)
+    hr_headers = auth_headers(client, "hr@kantor.local", "hradmin123")
+    hm_headers = auth_headers(client, "hm@kantor.local", "hm123456")
+
+    hr_user = db_session.query(User).filter(User.email == "hr@kantor.local").first()
+    hm_user = db_session.query(User).filter(User.email == "hm@kantor.local").first()
+
+    job_hm = Job(
+        title="Backend Engineer",
+        department="Engineering",
+        status=JobStatus.OPEN,
+        created_by=hr_user.id,
+        assigned_hm_id=hm_user.id,
+    )
+    job_other = Job(
+        title="Finance Manager",
+        department="Finance",
+        status=JobStatus.OPEN,
+        created_by=hr_user.id,
+        assigned_hm_id=None,
+    )
+    db_session.add_all([job_hm, job_other])
+    db_session.flush()
+
+    db_session.add_all([
+        Candidate(job_id=job_hm.id, anon_code="K-HM1", stage=CandidateStage.SHORTLISTED),
+        Candidate(job_id=job_hm.id, anon_code="K-HM2", stage=CandidateStage.INTERVIEW),
+        Candidate(job_id=job_other.id, anon_code="K-OT1", stage=CandidateStage.NEW),
+        HRLetter(
+            letter_type="offering",
+            letter_number="001/HR/2026",
+            recipient_name="Andi",
+            position_title="Backend Engineer",
+            rendered_markdown="Isi surat",
+            created_by=hr_user.id,
+        ),
+        OnboardingCase(
+            employee_name="Andi",
+            position_title="Backend Engineer",
+            portal_token="tok-overview-1",
+            status="pending_docs",
+            created_by=hr_user.id,
+        ),
+    ])
+    db_session.commit()
+
+    # HR sees everything
+    hr_res = client.get("/api/analytics/overview", headers=hr_headers)
+    assert hr_res.status_code == 200, hr_res.text
+    hr_data = hr_res.json()
+    assert hr_data["total_jobs"] >= 2
+    assert hr_data["open_jobs"] >= 2
+    assert hr_data["total_candidates"] >= 3
+    assert hr_data["pipeline_funnel"]["shortlisted"] >= 1
+    assert hr_data["pipeline_funnel"]["interview"] >= 1
+    assert hr_data["total_letters"] >= 1
+    assert hr_data["onboarding_active"] >= 1
+
+    # HM only sees assigned job and org-wide HR counters are zeroed
+    hm_res = client.get("/api/analytics/overview", headers=hm_headers)
+    assert hm_res.status_code == 200, hm_res.text
+    hm_data = hm_res.json()
+    assert hm_data["total_jobs"] == 1
+    assert hm_data["total_candidates"] == 2
+    assert hm_data["pipeline_funnel"]["shortlisted"] == 1
+    assert hm_data["pipeline_funnel"]["interview"] == 1
+    assert hm_data["total_letters"] == 0
+    assert hm_data["onboarding_active"] == 0
+    assert hm_data["onboarding_completed"] == 0
+    assert hm_data["high_risk_attendance_anomalies"] == 0

@@ -538,3 +538,20 @@ export interface AttendanceReportOut {
   created_by: number;
   created_at: string;
 }
+
+export interface DashboardOverview {
+  total_jobs: number;
+  open_jobs: number;
+  total_candidates: number;
+  pipeline_funnel: Record<string, number>;
+  match_tiers: Record<string, number>;
+  total_interviews: number;
+  finalized_scorecards: number;
+  active_invites: number;
+  escalated_invites: number;
+  total_letters: number;
+  total_policy_docs: number;
+  onboarding_active: number;
+  onboarding_completed: number;
+  high_risk_attendance_anomalies: number;
+}

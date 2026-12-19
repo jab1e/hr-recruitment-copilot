@@ -600,3 +600,20 @@ class AttendanceReportOut(BaseModel):
     summary_id: str
     created_by: int
     created_at: datetime
+
+
+class DashboardOverviewOut(BaseModel):
+    total_jobs: int = 0
+    open_jobs: int = 0
+    total_candidates: int = 0
+    pipeline_funnel: dict[str, int] = Field(default_factory=dict)
+    match_tiers: dict[str, int] = Field(default_factory=dict)
+    total_interviews: int = 0
+    finalized_scorecards: int = 0
+    active_invites: int = 0
+    escalated_invites: int = 0
+    total_letters: int = 0
+    total_policy_docs: int = 0
+    onboarding_active: int = 0
+    onboarding_completed: int = 0
+    high_risk_attendance_anomalies: int = 0

@@ -1,10 +1,12 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { BarChart3, BookOpen, Briefcase, FileText, LogOut, Settings, ShieldCheck, UserCheck } from "lucide-react";
+import { BarChart3, BookOpen, Briefcase, FileText, LogOut, Moon, Settings, ShieldCheck, Sun, UserCheck } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
+import { useTheme } from "../hooks/useTheme";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
 
   return (
@@ -94,6 +96,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 {user?.role === "hr_admin" ? "HR Admin" : "Hiring Manager"}
               </span>
             </span>
+            <button
+              onClick={toggleTheme}
+              className="inline-flex items-center justify-center p-1.5 rounded-md text-slate-600 hover:bg-slate-100"
+              aria-label="Ganti Tema"
+              title={theme === "dark" ? "Mode Terang" : "Mode Gelap"}
+            >
+              {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            </button>
             <button
               onClick={logout}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-slate-600 hover:bg-slate-100"
