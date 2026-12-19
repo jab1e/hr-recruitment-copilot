@@ -20,6 +20,7 @@ DEFAULT_WEBHOOK_EVENTS: list[str] = [
     "escalation",
     "burnout_high_risk",
     "onboarding_upload",
+    "contract_reminder",
 ]
 
 

@@ -1,6 +1,19 @@
-# HR Recruitment Copilot
+# HR Recruitment & Operations Copilot
 
-Dashboard internal tim HR & Hiring Manager untuk menyusun JD/Rubrik Kompetensi, melakukan batch CV screening berbasis bukti kutipan (*evidence-grounded*) dengan mode *Blind Screening*, interview scorecard, penjadwalan interview, serta ekspor Shortlist `.xlsx` dan Panduan Interview `.pdf`.
+Dashboard internal tim HR & Hiring Manager untuk mengelola siklus lengkap HR dalam satu aplikasi mandiri: rekrutmen berbasis bukti (*evidence-grounded* CV screening + Blind Screening), interview scorecard, penjadwalan publik, surat HR ber-kop resmi, Policy Copilot RAG, onboarding, direktori karyawan aktif, manajemen cuti, people analytics, dan kepatuhan UU PDP.
+
+## Daftar Modul
+- **Executive Funnel Dashboard & Dark Mode** (`/`): KPI semua modul, funnel konversi pipeline, filter departemen/tanggal, dan ekspor laporan bulanan (PDF/XLSX).
+- **Rekrutmen, JD & Rubrik, Batch CV Screener** (`/jobs/:id/rubric`, `/jobs/:id/screening`): Screening berbasis kutipan CV dengan mode *Blind Screening*.
+- **Interview Notetaker & Scorecard** (`/jobs/:id/interviews`): Transkripsi audio dengan consent, skor terstruktur, dan ekspor PDF.
+- **Auto-Scheduling & Follow-up** (`/jobs/:id/scheduling`, `/booking/:token`): Self-booking kandidat, eskalasi topik sensitif, dan ekspor `.ics`.
+- **Generator Surat HR & Kop Surat Resmi** (`/letters`, `/settings`): Offering, PKWT, PKWTT, dan Paklaring (DOCX/PDF ber-logo perusahaan).
+- **HR Policy Copilot (RAG)** (`/policies`): Tanya-jawab peraturan perusahaan berbasis dokumen.
+- **Onboarding & Portal Upload Publik** (`/onboarding`, `/onboarding-portal/:token`): Verifikasi dokumen wajib dan konversi langsung ke Karyawan Aktif.
+- **Direktori Karyawan Aktif & Reminder Kontrak** (`/employees`): Pantau masa probation/PKWT dengan reminder otomatis H-30 & H-7 via Webhook/Email.
+- **Manajemen Cuti & Izin** (`/leaves`): Kuota cuti tahunan 12 hari kerja dengan approval HR / Hiring Manager.
+- **People Analytics** (`/analytics`): Survei & Exit Interview (XLSX), asisten feedback/OKR anti-bias, dan detektor anomali lembur/absensi.
+- **Kepatuhan UU PDP & Audit Log** (`/compliance`): Monitor retensi 90 hari, purge manual berkonfirmasi, serta filter & ekspor CSV audit log.
 
 ## Akun Default (Dev / Boot Pertama)
 - **HR Admin:** `hr@kantor.local` / `hradmin123`
@@ -10,19 +23,25 @@ Dashboard internal tim HR & Hiring Manager untuk menyusun JD/Rubrik Kompetensi, 
 
 ## Menjalankan Secara Lokal (Windows / Tanpa Docker)
 
-### 1. Backend (FastAPI + SQLite)
+### Cara Cepat (1 Perintah + Data Demo)
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-dev.ps1 -SeedDemo
+```
+
+### Manual
+#### 1. Backend (FastAPI + SQLite)
 ```powershell
 cd backend
 ..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-### 2. Frontend (React + Vite)
+#### 2. Frontend (React + Vite)
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
-Buka `http://localhost:5173` di browser.
+Buka `http://127.0.0.1:5173` di browser. Panduan lengkap deploy server kantor tersedia di [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md). GitHub Actions CI (`.github/workflows/ci.yml`) otomatis menjalankan `pytest` dan `tsc --noEmit && npm run build` setiap push ke `main`.
 
 ## Menjalankan di Server Kantor (Docker Compose)
 

@@ -288,7 +288,12 @@ class NotificationSettingsOut(BaseModel):
     webhook_url: str = ""
     webhook_enabled: bool = False
     webhook_events: list[str] = Field(
-        default_factory=lambda: ["escalation", "burnout_high_risk", "onboarding_upload"]
+        default_factory=lambda: [
+            "escalation",
+            "burnout_high_risk",
+            "onboarding_upload",
+            "contract_reminder",
+        ]
     )
 
 

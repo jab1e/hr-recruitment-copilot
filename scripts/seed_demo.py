@@ -20,11 +20,13 @@ from app.models import (  # noqa: E402
     AvailabilitySlot,
     Candidate,
     CandidateStage,
+    Employee,
     FeedbackReviewDraft,
     HRLetter,
     Interview,
     Job,
     JobStatus,
+    LeaveRequest,
     MatchTier,
     OnboardingCase,
     OnboardingDocument,
@@ -72,6 +74,8 @@ def seed_demo_data(db: Session, reset: bool = False) -> dict[str, int]:
         db.query(SurveyAnalysis).delete()
         db.query(FeedbackReviewDraft).delete()
         db.query(AttendanceReport).delete()
+        db.query(LeaveRequest).delete()
+        db.query(Employee).delete()
         db.commit()
 
     now = utcnow()
@@ -376,6 +380,49 @@ def seed_demo_data(db: Session, reset: bool = False) -> dict[str, int]:
         )
     )
 
+    emp1 = Employee(
+        employee_code="EMP-001",
+        onboarding_case_id=onboarding.id,
+        full_name="Budi Santoso",
+        email="budi.demo@kantor.local",
+        position_title="Senior Backend Engineer",
+        department="Engineering",
+        employment_type="pkwt",
+        status="active",
+        start_date=(now - timedelta(days=360)).date().isoformat(),
+        contract_end_date=(now + timedelta(days=5)).date().isoformat(),
+        annual_leave_quota=12,
+        manager_id=hm_user.id if hm_user else None,
+        created_by=hr_user.id,
+    )
+    emp2 = Employee(
+        employee_code="EMP-002",
+        full_name="Sari Wulandari",
+        email="sari.demo@kantor.local",
+        position_title="Product Manager",
+        department="Product",
+        employment_type="pkwtt",
+        status="active",
+        start_date=(now - timedelta(days=400)).date().isoformat(),
+        annual_leave_quota=12,
+        created_by=hr_user.id,
+    )
+    db.add_all([emp1, emp2])
+    db.flush()
+
+    db.add(
+        LeaveRequest(
+            employee_id=emp1.id,
+            leave_type="annual",
+            start_date=(now + timedelta(days=7)).date().isoformat(),
+            end_date=(now + timedelta(days=9)).date().isoformat(),
+            days_count=3,
+            reason="Keperluan keluarga",
+            status="pending",
+            created_by=hr_user.id,
+        )
+    )
+
     db.commit()
     return {
         "jobs": 2,
@@ -388,6 +435,8 @@ def seed_demo_data(db: Session, reset: bool = False) -> dict[str, int]:
         "surveys": 1,
         "feedback_drafts": 1,
         "attendance_reports": 1,
+        "employees": 2,
+        "leaves": 1,
     }
 
 

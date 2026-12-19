@@ -138,6 +138,23 @@ export function OnboardingPage() {
     setSuccessMsg("Tautan portal onboarding disalin ke clipboard.");
   }
 
+  async function handleConvertToEmployee(caseItem: OnboardingCaseOut) {
+    setError(null);
+    setSuccessMsg(null);
+    try {
+      const emp = await apiFetch<{ employee_code: string; full_name: string }>(
+        `/employees/from-onboarding/${caseItem.id}`,
+        {
+          method: "POST",
+          body: JSON.stringify({ employment_type: "pkwt" }),
+        }
+      );
+      setSuccessMsg(`${emp.full_name} berhasil dikonversi menjadi Karyawan Aktif (${emp.employee_code}).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mengonversi ke karyawan aktif.");
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -267,14 +284,24 @@ export function OnboardingPage() {
                     {selectedCase.start_date ? ` • Mulai: ${selectedCase.start_date}` : ""}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => copyPortalLink(selectedCase.portal_token)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-medium hover:bg-indigo-100"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  Salin Link Portal Kandidat
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleConvertToEmployee(selectedCase)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700"
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    Konversi ke Karyawan Aktif
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => copyPortalLink(selectedCase.portal_token)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-medium hover:bg-indigo-100"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    Salin Link Portal Kandidat
+                  </button>
+                </div>
               </div>
 
               <div>

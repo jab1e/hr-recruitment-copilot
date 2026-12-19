@@ -27,7 +27,7 @@ export function SettingsPage() {
     public_booking_base_url: "http://127.0.0.1:5173/booking",
     webhook_url: "",
     webhook_enabled: false,
-    webhook_events: ["escalation", "burnout_high_risk", "onboarding_upload"],
+    webhook_events: ["escalation", "burnout_high_risk", "onboarding_upload", "contract_reminder"],
   });
   const [smtpPassword, setSmtpPassword] = useState("");
   const [testEmailTo, setTestEmailTo] = useState("");
@@ -523,6 +523,7 @@ export function SettingsPage() {
               { id: "escalation", label: "Eskalasi Jadwal Kandidat" },
               { id: "burnout_high_risk", label: "Anomali Burnout Risiko Tinggi" },
               { id: "onboarding_upload", label: "Dokumen Onboarding Masuk" },
+              { id: "contract_reminder", label: "Reminder Kontrak PKWT / Probation" },
             ].map((item) => (
               <label key={item.id} className="inline-flex items-center gap-1.5">
                 <input
