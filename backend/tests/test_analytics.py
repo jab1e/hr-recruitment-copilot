@@ -268,3 +268,68 @@ def test_dashboard_overview_hr_and_hm_scoping(client: TestClient, db_session: Se
     assert hm_data["onboarding_active"] == 0
     assert hm_data["onboarding_completed"] == 0
     assert hm_data["high_risk_attendance_anomalies"] == 0
+
+
+def test_dashboard_overview_filters_and_exports(client: TestClient, db_session: Session):
+    from app.models import Candidate, CandidateStage, Job, JobStatus, User
+
+    seed_default_users(db_session)
+    hr_headers = auth_headers(client, "hr@kantor.local", "hradmin123")
+    hm_headers = auth_headers(client, "hm@kantor.local", "hm123456")
+
+    hr_user = db_session.query(User).filter(User.email == "hr@kantor.local").first()
+    hm_user = db_session.query(User).filter(User.email == "hm@kantor.local").first()
+
+    job_eng = Job(
+        title="Platform Engineer",
+        department="Engineering",
+        status=JobStatus.OPEN,
+        created_by=hr_user.id,
+        assigned_hm_id=hm_user.id,
+    )
+    job_mkt = Job(
+        title="Brand Specialist",
+        department="Marketing",
+        status=JobStatus.OPEN,
+        created_by=hr_user.id,
+    )
+    db_session.add_all([job_eng, job_mkt])
+    db_session.flush()
+
+    db_session.add_all([
+        Candidate(job_id=job_eng.id, anon_code="K-E1", stage=CandidateStage.SHORTLISTED),
+        Candidate(job_id=job_mkt.id, anon_code="K-M1", stage=CandidateStage.NEW),
+    ])
+    db_session.commit()
+
+    # Department filter
+    eng_res = client.get("/api/analytics/overview?department=Engineering", headers=hr_headers)
+    assert eng_res.status_code == 200, eng_res.text
+    eng_data = eng_res.json()
+    assert eng_data["total_jobs"] == 1
+    assert eng_data["total_candidates"] == 1
+    assert "Engineering" in eng_data["departments"]
+    assert eng_data["applied_filters"]["department"] == "Engineering"
+
+    # Future date filter returns 0 candidates
+    fut_res = client.get(
+        "/api/analytics/overview?date_from=2099-01-01&date_to=2099-12-31",
+        headers=hr_headers,
+    )
+    assert fut_res.status_code == 200
+    assert fut_res.json()["total_candidates"] == 0
+
+    # XLSX & PDF export for HR and HM
+    xlsx_res = client.get(
+        "/api/analytics/overview/export/xlsx?department=Engineering",
+        headers=hr_headers,
+    )
+    assert xlsx_res.status_code == 200
+    assert xlsx_res.content[:2] == b"PK"
+
+    pdf_res = client.get(
+        "/api/analytics/overview/export/pdf?department=Engineering",
+        headers=hm_headers,
+    )
+    assert pdf_res.status_code == 200
+    assert pdf_res.content[:4] == b"%PDF"

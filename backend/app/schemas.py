@@ -653,3 +653,5 @@ class DashboardOverviewOut(BaseModel):
     onboarding_active: int = 0
     onboarding_completed: int = 0
     high_risk_attendance_anomalies: int = 0
+    departments: list[str] = Field(default_factory=list)
+    applied_filters: dict[str, str | None] = Field(default_factory=dict)

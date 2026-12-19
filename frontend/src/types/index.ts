@@ -557,6 +557,8 @@ export interface DashboardOverview {
   onboarding_active: number;
   onboarding_completed: number;
   high_risk_attendance_anomalies: number;
+  departments?: string[];
+  applied_filters?: Record<string, string | null>;
 }
 
 export type RetentionCategory = "cv_file" | "interview_audio" | "onboarding_document";

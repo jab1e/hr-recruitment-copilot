@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, Briefcase, Calendar, ClipboardList, FileText, Plus, TrendingUp, UserCheck, Users } from "lucide-react";
-import { apiFetch } from "../api/client";
+import { AlertTriangle, Briefcase, Calendar, ClipboardList, Download, FileText, Plus, TrendingUp, UserCheck, Users } from "lucide-react";
+import { apiFetch, downloadBlob } from "../api/client";
 import { useAuth } from "../hooks/useAuth";
 import type { DashboardOverview, JobWithStats, User } from "../types";
 
@@ -19,6 +19,9 @@ export function JobsDashboardPage() {
   const [jobs, setJobs] = useState<JobWithStats[]>([]);
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [loadingOverview, setLoadingOverview] = useState(true);
+  const [filterDept, setFilterDept] = useState("");
+  const [filterFrom, setFilterFrom] = useState("");
+  const [filterTo, setFilterTo] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [title, setTitle] = useState("");
   const [department, setDepartment] = useState("");
@@ -32,10 +35,20 @@ export function JobsDashboardPage() {
     setJobs(data);
   }
 
-  async function loadOverview() {
+  function buildFilterQuery(dept = filterDept, from = filterFrom, to = filterTo) {
+    const params = new URLSearchParams();
+    if (dept) params.set("department", dept);
+    if (from) params.set("date_from", from);
+    if (to) params.set("date_to", to);
+    const qs = params.toString();
+    return qs ? `?${qs}` : "";
+  }
+
+  async function loadOverview(dept = filterDept, from = filterFrom, to = filterTo) {
     setLoadingOverview(true);
     try {
-      const data = await apiFetch<DashboardOverview>("/analytics/overview");
+      const qs = buildFilterQuery(dept, from, to);
+      const data = await apiFetch<DashboardOverview>(`/analytics/overview${qs}`);
       setOverview(data);
     } catch {
       setOverview(null);
@@ -118,6 +131,99 @@ export function JobsDashboardPage() {
             Buat Lowongan
           </button>
         )}
+      </div>
+
+      {/* Filter Bar & Executive Exports */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="block">
+            <span className="block text-[11px] font-medium text-slate-500 mb-1">Departemen</span>
+            <select
+              value={filterDept}
+              onChange={(e) => {
+                const v = e.target.value;
+                setFilterDept(v);
+                void loadOverview(v, filterFrom, filterTo);
+              }}
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+            >
+              <option value="">Semua Departemen</option>
+              {(overview?.departments || []).map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="block text-[11px] font-medium text-slate-500 mb-1">Dari Tanggal</span>
+            <input
+              type="date"
+              value={filterFrom}
+              onChange={(e) => {
+                const v = e.target.value;
+                setFilterFrom(v);
+                void loadOverview(filterDept, v, filterTo);
+              }}
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="block text-[11px] font-medium text-slate-500 mb-1">Sampai Tanggal</span>
+            <input
+              type="date"
+              value={filterTo}
+              onChange={(e) => {
+                const v = e.target.value;
+                setFilterTo(v);
+                void loadOverview(filterDept, filterFrom, v);
+              }}
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+            />
+          </label>
+          {(filterDept || filterFrom || filterTo) && (
+            <button
+              type="button"
+              onClick={() => {
+                setFilterDept("");
+                setFilterFrom("");
+                setFilterTo("");
+                void loadOverview("", "", "");
+              }}
+              className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              void downloadBlob(
+                `/analytics/overview/export/xlsx${buildFilterQuery()}`,
+                "laporan_eksekutif_hr.xlsx"
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Ekspor Excel
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              void downloadBlob(
+                `/analytics/overview/export/pdf${buildFilterQuery()}`,
+                "laporan_eksekutif_hr.pdf"
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Ekspor PDF
+          </button>
+        </div>
       </div>
 
       {/* Alert Pills */}

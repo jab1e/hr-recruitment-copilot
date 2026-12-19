@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -39,6 +41,10 @@ from app.services.analytics_service import (
     export_survey_xlsx,
     generate_feedback_or_okr,
 )
+from app.services.export import (
+    export_executive_overview_pdf,
+    export_executive_overview_xlsx,
+)
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 hr_admin_dep = Depends(require_roles(UserRole.HR_ADMIN))
@@ -50,17 +56,60 @@ hr_or_hm_dep = Depends(require_roles(UserRole.HR_ADMIN, UserRole.HIRING_MANAGER)
 # ---------------------------------------------------------------------------
 
 
-@router.get("/overview", response_model=DashboardOverviewOut)
-def get_dashboard_overview(
-    db: Session = Depends(get_db),
-    current_user: User = hr_or_hm_dep,
-) -> DashboardOverviewOut:
-    is_hm = current_user.role == UserRole.HIRING_MANAGER
+def _as_utc(value: datetime | None) -> datetime | None:
+    if value is None:
+        return None
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
+
+def _parse_iso_date(value: str | None, *, end_of_day: bool = False) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.strptime(value.strip(), "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"Format tanggal tidak valid: '{value}'. Gunakan YYYY-MM-DD.") from exc
+    if end_of_day:
+        return parsed.replace(hour=23, minute=59, second=59, microsecond=999999)
+    return parsed
+
+
+def _in_date_range(value: datetime | None, dt_from: datetime | None, dt_to: datetime | None) -> bool:
+    if dt_from is None and dt_to is None:
+        return True
+    norm = _as_utc(value)
+    if norm is None:
+        return False
+    if dt_from is not None and norm < dt_from:
+        return False
+    if dt_to is not None and norm > dt_to:
+        return False
+    return True
+
+
+def _build_dashboard_overview(
+    db: Session,
+    current_user: User,
+    department: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+) -> DashboardOverviewOut:
+    dt_from = _parse_iso_date(date_from, end_of_day=False)
+    dt_to = _parse_iso_date(date_to, end_of_day=True)
+    dept_filter = department.strip() if department and department.strip() else None
+
+    is_hm = current_user.role == UserRole.HIRING_MANAGER
     job_query = db.query(Job)
     if is_hm:
         job_query = job_query.filter(Job.assigned_hm_id == current_user.id)
-    jobs = job_query.all()
+    all_scoped_jobs = job_query.all()
+    departments = sorted({(j.department or "").strip() for j in all_scoped_jobs if (j.department or "").strip()})
+
+    jobs = [
+        j
+        for j in all_scoped_jobs
+        if not dept_filter or (j.department or "").strip().lower() == dept_filter.lower()
+    ]
     job_ids = [j.id for j in jobs]
 
     total_jobs = len(jobs)
@@ -89,7 +138,11 @@ def get_dashboard_overview(
     escalated_invites = 0
 
     if job_ids:
-        candidates = db.query(Candidate).filter(Candidate.job_id.in_(job_ids)).all()
+        candidates = [
+            c
+            for c in db.query(Candidate).filter(Candidate.job_id.in_(job_ids)).all()
+            if _in_date_range(c.created_at, dt_from, dt_to)
+        ]
         total_candidates = len(candidates)
         for c in candidates:
             stage_key = str(c.stage)
@@ -112,7 +165,11 @@ def get_dashboard_overview(
                 if tier_key in match_tiers:
                     match_tiers[tier_key] += 1
 
-        interviews = db.query(Interview).filter(Interview.job_id.in_(job_ids)).all()
+        interviews = [
+            iv
+            for iv in db.query(Interview).filter(Interview.job_id.in_(job_ids)).all()
+            if _in_date_range(iv.created_at, dt_from, dt_to)
+        ]
         total_interviews = len(interviews)
         interview_ids = [iv.id for iv in interviews]
         if interview_ids:
@@ -120,12 +177,16 @@ def get_dashboard_overview(
                 db.query(Scorecard).filter(Scorecard.interview_id.in_(interview_ids)).count()
             )
 
-        invites = db.query(ScheduleInvite).filter(ScheduleInvite.job_id.in_(job_ids)).all()
+        invites = [
+            inv
+            for inv in db.query(ScheduleInvite).filter(ScheduleInvite.job_id.in_(job_ids)).all()
+            if _in_date_range(inv.created_at, dt_from, dt_to)
+        ]
         for inv in invites:
             inv_status = str(inv.status)
             if inv_status in {"sent", "pending", "reminded", "followup_1", "followup_2"}:
                 active_invites += 1
-            elif inv_status == "escalated":
+            elif inv_status in {"escalated", "escalated_to_hr"}:
                 escalated_invites += 1
 
     total_policy_docs = db.query(PolicyDocument).count()
@@ -136,13 +197,24 @@ def get_dashboard_overview(
         onboarding_completed = 0
         high_risk_attendance_anomalies = 0
     else:
-        total_letters = db.query(HRLetter).count()
-        onboarding_cases = db.query(OnboardingCase).all()
+        total_letters = sum(
+            1
+            for l in db.query(HRLetter).all()
+            if _in_date_range(l.created_at, dt_from, dt_to)
+        )
+        onboarding_cases = [
+            oc
+            for oc in db.query(OnboardingCase).all()
+            if _in_date_range(oc.created_at, dt_from, dt_to)
+        ]
         onboarding_completed = sum(1 for oc in onboarding_cases if oc.status == "completed")
         onboarding_active = len(onboarding_cases) - onboarding_completed
-        latest_attendance = (
-            db.query(AttendanceReport).order_by(AttendanceReport.id.desc()).first()
-        )
+        attendance_reports = [
+            ar
+            for ar in db.query(AttendanceReport).order_by(AttendanceReport.id.desc()).all()
+            if _in_date_range(ar.created_at, dt_from, dt_to)
+        ]
+        latest_attendance = attendance_reports[0] if attendance_reports else None
         high_risk_attendance_anomalies = (
             latest_attendance.high_risk_count if latest_attendance else 0
         )
@@ -162,6 +234,57 @@ def get_dashboard_overview(
         onboarding_active=onboarding_active,
         onboarding_completed=onboarding_completed,
         high_risk_attendance_anomalies=high_risk_attendance_anomalies,
+        departments=departments,
+        applied_filters={
+            "department": dept_filter,
+            "date_from": date_from.strip() if date_from and date_from.strip() else None,
+            "date_to": date_to.strip() if date_to and date_to.strip() else None,
+        },
+    )
+
+
+@router.get("/overview", response_model=DashboardOverviewOut)
+def get_dashboard_overview(
+    department: str | None = Query(default=None),
+    date_from: str | None = Query(default=None),
+    date_to: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+    current_user: User = hr_or_hm_dep,
+) -> DashboardOverviewOut:
+    return _build_dashboard_overview(db, current_user, department=department, date_from=date_from, date_to=date_to)
+
+
+@router.get("/overview/export/xlsx")
+def export_overview_xlsx(
+    department: str | None = Query(default=None),
+    date_from: str | None = Query(default=None),
+    date_to: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+    current_user: User = hr_or_hm_dep,
+) -> Response:
+    overview = _build_dashboard_overview(db, current_user, department=department, date_from=date_from, date_to=date_to)
+    content = export_executive_overview_xlsx(overview, generated_by=current_user.name)
+    return Response(
+        content=content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="laporan_eksekutif_hr.xlsx"'},
+    )
+
+
+@router.get("/overview/export/pdf")
+def export_overview_pdf(
+    department: str | None = Query(default=None),
+    date_from: str | None = Query(default=None),
+    date_to: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+    current_user: User = hr_or_hm_dep,
+) -> Response:
+    overview = _build_dashboard_overview(db, current_user, department=department, date_from=date_from, date_to=date_to)
+    content = export_executive_overview_pdf(overview, generated_by=current_user.name)
+    return Response(
+        content=content,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="laporan_eksekutif_hr.pdf"'},
     )
 
 

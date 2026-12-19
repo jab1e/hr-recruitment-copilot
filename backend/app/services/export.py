@@ -13,7 +13,116 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 from app.models import Interview, Job, Rubric, Scorecard
-from app.schemas import CandidateDetailOut, CandidateOut
+from app.schemas import CandidateDetailOut, CandidateOut, DashboardOverviewOut
+
+
+def export_executive_overview_xlsx(overview: DashboardOverviewOut, generated_by: str) -> bytes:
+    """Buat laporan eksekutif HR bulanan dalam format Excel (.xlsx)."""
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Ringkasan Eksekutif"
+
+    filters = overview.applied_filters or {}
+    ws.append(["Laporan Eksekutif HR & Rekrutmen"])
+    ws["A1"].font = Font(bold=True, size=14)
+    ws.append(["Dibuat oleh", generated_by])
+    ws.append(["Filter Departemen", filters.get("department") or "Semua Departemen"])
+    ws.append(["Filter Dari Tanggal", filters.get("date_from") or "-"])
+    ws.append(["Filter Sampai Tanggal", filters.get("date_to") or "-"])
+    ws.append([])
+    ws.append(["Metrik", "Nilai"])
+    for cell in ws[ws.max_row]:
+        cell.font = Font(bold=True)
+
+    rows = [
+        ("Lowongan Aktif", overview.open_jobs),
+        ("Total Lowongan", overview.total_jobs),
+        ("Total Kandidat", overview.total_candidates),
+        ("Total Interview", overview.total_interviews),
+        ("Scorecard Final", overview.finalized_scorecards),
+        ("Undangan Jadwal Aktif", overview.active_invites),
+        ("Undangan Eskalasi HR", overview.escalated_invites),
+        ("Surat HR", overview.total_letters),
+        ("Dokumen Kebijakan", overview.total_policy_docs),
+        ("Onboarding Aktif", overview.onboarding_active),
+        ("Onboarding Selesai", overview.onboarding_completed),
+        ("Anomali Burnout Risiko Tinggi", overview.high_risk_attendance_anomalies),
+    ]
+    for label, val in rows:
+        ws.append([label, val])
+
+    ws2 = wb.create_sheet(title="Funnel & Match Tier")
+    ws2.append(["Tahap Pipeline", "Jumlah Kandidat", "Persentase (%)"])
+    for cell in ws2[1]:
+        cell.font = Font(bold=True)
+    total = overview.total_candidates or 0
+    for stage, count in (overview.pipeline_funnel or {}).items():
+        pct = round((count / total) * 100, 1) if total > 0 else 0.0
+        ws2.append([stage, count, pct])
+
+    ws2.append([])
+    ws2.append(["Match Tier", "Jumlah Kandidat"])
+    for cell in ws2[ws2.max_row]:
+        cell.font = Font(bold=True)
+    for tier, count in (overview.match_tiers or {}).items():
+        ws2.append([tier, count])
+
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    return buffer.getvalue()
+
+
+def export_executive_overview_pdf(overview: DashboardOverviewOut, generated_by: str) -> bytes:
+    """Buat laporan eksekutif HR bulanan dalam format PDF (A4)."""
+    buffer = io.BytesIO()
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        title="Laporan Eksekutif HR & Rekrutmen",
+    )
+    styles = getSampleStyleSheet()
+    story: list[Any] = []
+
+    filters = overview.applied_filters or {}
+    story.append(Paragraph("Laporan Eksekutif HR &amp; Rekrutmen", styles["Title"]))
+    story.append(Spacer(1, 8))
+    story.append(Paragraph(f"<b>Dibuat oleh:</b> {html.escape(generated_by)}", styles["Normal"]))
+    story.append(
+        Paragraph(
+            f"<b>Departemen:</b> {html.escape(filters.get('department') or 'Semua Departemen')} "
+            f"| <b>Periode:</b> {html.escape(filters.get('date_from') or '-')} s/d {html.escape(filters.get('date_to') or '-')}",
+            styles["Normal"],
+        )
+    )
+    story.append(Spacer(1, 12))
+
+    story.append(Paragraph("<b>Ringkasan KPI</b>", styles["Heading2"]))
+    kpis = [
+        f"Lowongan Aktif: {overview.open_jobs} / {overview.total_jobs}",
+        f"Total Kandidat: {overview.total_candidates}",
+        f"Total Interview: {overview.total_interviews} (Scorecard Final: {overview.finalized_scorecards})",
+        f"Undangan Aktif: {overview.active_invites} | Eskalasi HR: {overview.escalated_invites}",
+        f"Surat HR: {overview.total_letters} | Dokumen Kebijakan: {overview.total_policy_docs}",
+        f"Onboarding Aktif: {overview.onboarding_active} | Selesai: {overview.onboarding_completed}",
+        f"Anomali Burnout Risiko Tinggi: {overview.high_risk_attendance_anomalies}",
+    ]
+    for line in kpis:
+        story.append(Paragraph(f"&bull; {line}", styles["Normal"]))
+    story.append(Spacer(1, 10))
+
+    story.append(Paragraph("<b>Funnel Konversi Pipeline</b>", styles["Heading2"]))
+    total = overview.total_candidates or 0
+    for stage, count in (overview.pipeline_funnel or {}).items():
+        pct = round((count / total) * 100, 1) if total > 0 else 0.0
+        story.append(Paragraph(f"&bull; {html.escape(stage)}: {count} kandidat ({pct}%)", styles["Normal"]))
+    story.append(Spacer(1, 10))
+
+    story.append(Paragraph("<b>Distribusi Match Tier</b>", styles["Heading2"]))
+    for tier, count in (overview.match_tiers or {}).items():
+        story.append(Paragraph(f"&bull; {html.escape(tier)}: {count} kandidat", styles["Normal"]))
+
+    document.build(story)
+    return buffer.getvalue()
 
 
 def export_shortlist_xlsx(
