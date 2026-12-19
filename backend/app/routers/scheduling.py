@@ -172,7 +172,7 @@ def _calendar_response(db: Session, invite: ScheduleInvite) -> Response:
     )
 
 
-# ---- Endpoint terautentikasi: HR Admin / Hiring Manager yang ditugaskan ----
+# Endpoint terautentikasi: HR Admin / Hiring Manager yang ditugaskan
 
 
 @router.get("/jobs/{job_id}/slots", response_model=list[AvailabilitySlotOut])
@@ -383,7 +383,7 @@ def invite_calendar(
     return _calendar_response(db, invite)
 
 
-# ---- Endpoint publik berbasis token (tanpa login) ----
+# Endpoint publik berbasis token (tanpa login)
 
 
 @router.get("/public/booking/{token}", response_model=PublicBookingOut)

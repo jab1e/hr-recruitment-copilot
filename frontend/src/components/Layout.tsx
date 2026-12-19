@@ -1,129 +1,110 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { BarChart3, BookOpen, Briefcase, CalendarDays, FileText, LogOut, Moon, Settings, ShieldAlert, ShieldCheck, Sun, UserCheck, Users } from "lucide-react";
+import {
+  BarChart3,
+  BookOpen,
+  Briefcase,
+  CalendarDays,
+  FileText,
+  LogOut,
+  Menu,
+  Moon,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+  Sun,
+  UserCheck,
+  Users,
+  X,
+} from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
+
+const linkBase =
+  "px-3 py-1.5 rounded-md flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  const navClass = (to: string) =>
+    `${linkBase} ${
+      location.pathname === to ? "bg-indigo-50 text-indigo-700 font-medium" : "text-slate-600 hover:bg-slate-100"
+    }`;
+
+  const navLinks = (
+    <>
+      <Link to="/" className={navClass("/")}>
+        <Briefcase className="w-4 h-4" />
+        Lowongan
+      </Link>
+      <Link to="/policies" className={navClass("/policies")}>
+        <BookOpen className="w-4 h-4" />
+        Policy Copilot
+      </Link>
+      <Link to="/analytics" className={navClass("/analytics")}>
+        <BarChart3 className="w-4 h-4" />
+        People Analytics
+      </Link>
+      <Link to="/employees" className={navClass("/employees")}>
+        <Users className="w-4 h-4" />
+        Karyawan
+      </Link>
+      <Link to="/leaves" className={navClass("/leaves")}>
+        <CalendarDays className="w-4 h-4" />
+        Cuti
+      </Link>
+      {user?.role === "hr_admin" && (
+        <>
+          <Link to="/letters" className={navClass("/letters")}>
+            <FileText className="w-4 h-4" />
+            Surat HR
+          </Link>
+          <Link to="/onboarding" className={navClass("/onboarding")}>
+            <UserCheck className="w-4 h-4" />
+            Onboarding
+          </Link>
+          <Link to="/compliance" className={navClass("/compliance")}>
+            <ShieldAlert className="w-4 h-4" />
+            Kepatuhan
+          </Link>
+          <Link to="/settings" className={navClass("/settings")}>
+            <Settings className="w-4 h-4" />
+            Pengaturan
+          </Link>
+        </>
+      )}
+    </>
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <Link to="/" className="flex items-center gap-2 font-semibold text-slate-900">
+          <div className="flex items-center gap-6 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileOpen((open) => !open)}
+              className="lg:hidden inline-flex items-center justify-center p-1.5 rounded-md text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              aria-label="Buka Menu Navigasi"
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+            <Link to="/" className="flex items-center gap-2 font-semibold text-slate-900 whitespace-nowrap">
               <ShieldCheck className="w-5 h-5 text-indigo-600" />
               <span>HR Recruitment Copilot</span>
             </Link>
-            <nav className="flex items-center gap-2 text-sm">
-              <Link
-                to="/"
-                className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
-                  location.pathname === "/" ? "bg-indigo-50 text-indigo-700 font-medium" : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                <Briefcase className="w-4 h-4" />
-                Lowongan
-              </Link>
-              <Link
-                to="/policies"
-                className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
-                  location.pathname === "/policies"
-                    ? "bg-indigo-50 text-indigo-700 font-medium"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                <BookOpen className="w-4 h-4" />
-                Policy Copilot
-              </Link>
-              <Link
-                to="/analytics"
-                className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
-                  location.pathname === "/analytics"
-                    ? "bg-indigo-50 text-indigo-700 font-medium"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                <BarChart3 className="w-4 h-4" />
-                People Analytics
-              </Link>
-              <Link
-                to="/employees"
-                className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
-                  location.pathname === "/employees"
-                    ? "bg-indigo-50 text-indigo-700 font-medium"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                <Users className="w-4 h-4" />
-                Karyawan
-              </Link>
-              <Link
-                to="/leaves"
-                className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
-                  location.pathname === "/leaves"
-                    ? "bg-indigo-50 text-indigo-700 font-medium"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                <CalendarDays className="w-4 h-4" />
-                Cuti
-              </Link>
-              {user?.role === "hr_admin" && (
-                <>
-                  <Link
-                    to="/letters"
-                    className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
-                      location.pathname === "/letters"
-                        ? "bg-indigo-50 text-indigo-700 font-medium"
-                        : "text-slate-600 hover:bg-slate-100"
-                    }`}
-                  >
-                    <FileText className="w-4 h-4" />
-                    Surat HR
-                  </Link>
-                  <Link
-                    to="/onboarding"
-                    className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
-                      location.pathname === "/onboarding"
-                        ? "bg-indigo-50 text-indigo-700 font-medium"
-                        : "text-slate-600 hover:bg-slate-100"
-                    }`}
-                  >
-                    <UserCheck className="w-4 h-4" />
-                    Onboarding
-                  </Link>
-                  <Link
-                    to="/compliance"
-                    className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
-                      location.pathname === "/compliance"
-                        ? "bg-indigo-50 text-indigo-700 font-medium"
-                        : "text-slate-600 hover:bg-slate-100"
-                    }`}
-                  >
-                    <ShieldAlert className="w-4 h-4" />
-                    Kepatuhan
-                  </Link>
-                  <Link
-                    to="/settings"
-                    className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
-                      location.pathname === "/settings"
-                        ? "bg-indigo-50 text-indigo-700 font-medium"
-                        : "text-slate-600 hover:bg-slate-100"
-                    }`}
-                  >
-                    <Settings className="w-4 h-4" />
-                    Pengaturan
-                  </Link>
-                </>
-              )}
-            </nav>
+            <nav className="hidden lg:flex items-center gap-1 overflow-x-auto text-sm">{navLinks}</nav>
           </div>
           <div className="flex items-center gap-3 text-sm">
-            <span className="text-slate-600">
+            <span className="hidden sm:inline text-slate-600">
               {user?.name}{" "}
               <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">
                 {user?.role === "hr_admin" ? "HR Admin" : "Hiring Manager"}
@@ -131,7 +112,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </span>
             <button
               onClick={toggleTheme}
-              className="inline-flex items-center justify-center p-1.5 rounded-md text-slate-600 hover:bg-slate-100"
+              className="inline-flex items-center justify-center p-1.5 rounded-md text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               aria-label="Ganti Tema"
               title={theme === "dark" ? "Mode Terang" : "Mode Gelap"}
             >
@@ -139,14 +120,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </button>
             <button
               onClick={logout}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-slate-600 hover:bg-slate-100"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               title="Keluar"
+              aria-label="Keluar"
             >
               <LogOut className="w-4 h-4" />
-              Keluar
+              <span className="hidden sm:inline">Keluar</span>
             </button>
           </div>
         </div>
+        {mobileOpen && (
+          <nav
+            className="lg:hidden border-t border-slate-200 bg-white px-4 py-2 flex flex-col gap-1 text-sm max-h-[calc(100vh-3.5rem)] overflow-y-auto"
+            aria-label="Menu Navigasi Mobile"
+          >
+            {navLinks}
+          </nav>
+        )}
       </header>
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">{children}</main>
     </div>

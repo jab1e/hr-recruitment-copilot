@@ -329,7 +329,7 @@ export function LettersPage() {
               <div>
                 <h3 className="text-sm font-semibold text-slate-900">{previewLetter.letter_number}</h3>
                 <p className="text-xs text-slate-500">
-                  {LETTER_TYPE_LABELS[previewLetter.letter_type]} — {previewLetter.recipient_name}
+                  {LETTER_TYPE_LABELS[previewLetter.letter_type]}: {previewLetter.recipient_name}
                 </p>
               </div>
               <button

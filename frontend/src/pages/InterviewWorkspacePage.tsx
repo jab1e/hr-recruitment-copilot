@@ -43,7 +43,7 @@ function candidateLabel(candidate?: Candidate | null): string {
 }
 
 function formatDate(value?: string | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("id-ID", {
@@ -597,7 +597,7 @@ export function InterviewWorkspacePage() {
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-indigo-100 px-3 py-1 text-sm font-bold text-indigo-800">
-                          Skor: {detail.scorecard.overall_score ?? "—"}
+                          Skor: {detail.scorecard.overall_score ?? "-"}
                           {detail.scorecard.overall_score !== null ? "/100" : ""}
                         </span>
                         {detail.scorecard.recommendation && (

@@ -173,7 +173,7 @@ export function UploadZone({ jobId, onBatchComplete }: Props) {
         <div className="mt-4 space-y-1.5">
           <div className="flex justify-between text-xs text-slate-600">
             <span>
-              Batch #{batch.id} — {batch.status} ({batch.processed_files}/{batch.total_files} file)
+              Batch #{batch.id}: {batch.status} ({batch.processed_files}/{batch.total_files} file)
             </span>
             <span>
               Gagal: {batch.failed_files} | Duplikat dilewati: {batch.skipped_duplicates}

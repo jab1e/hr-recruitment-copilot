@@ -51,9 +51,7 @@ hr_admin_dep = Depends(require_roles(UserRole.HR_ADMIN))
 hr_or_hm_dep = Depends(require_roles(UserRole.HR_ADMIN, UserRole.HIRING_MANAGER))
 
 
-# ---------------------------------------------------------------------------
 # 0. Executive Dashboard Overview (HR Admin & Hiring Manager)
-# ---------------------------------------------------------------------------
 
 
 def _as_utc(value: datetime | None) -> datetime | None:
@@ -295,9 +293,7 @@ def export_overview_pdf(
     )
 
 
-# ---------------------------------------------------------------------------
 # 1. Surveys & Exit Interviews (HR Admin only)
-# ---------------------------------------------------------------------------
 
 
 @router.get("/surveys", response_model=list[SurveyAnalysisOut])
@@ -359,9 +355,7 @@ def export_survey(
     )
 
 
-# ---------------------------------------------------------------------------
 # 2. Feedback & OKR Assistant (HR Admin & Hiring Manager)
-# ---------------------------------------------------------------------------
 
 
 @router.get("/feedback", response_model=list[FeedbackReviewDraftOut])
@@ -384,9 +378,7 @@ def assist_feedback(
     return generate_feedback_or_okr(db, payload, actor_id=current_user.id)
 
 
-# ---------------------------------------------------------------------------
 # 3. Attendance & Burnout Anomalies (HR Admin only)
-# ---------------------------------------------------------------------------
 
 
 @router.get("/attendance", response_model=list[AttendanceReportOut])

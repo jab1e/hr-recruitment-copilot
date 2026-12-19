@@ -62,7 +62,7 @@ export function PeopleAnalyticsPage() {
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // ---- Tab 1: Surveys (HR Admin only) ----
+  // Tab 1: Surveys (HR Admin only)
   const [surveys, setSurveys] = useState<SurveyAnalysisOut[]>([]);
   const [selectedSurvey, setSelectedSurvey] = useState<SurveyAnalysisOut | null>(null);
   const [surveyTitle, setSurveyTitle] = useState("");
@@ -70,7 +70,7 @@ export function PeopleAnalyticsPage() {
   const [surveyFile, setSurveyFile] = useState<File | null>(null);
   const [analyzingSurvey, setAnalyzingSurvey] = useState(false);
 
-  // ---- Tab 2: Feedback & OKR (HR Admin & HM) ----
+  // Tab 2: Feedback & OKR (HR Admin & HM)
   const [feedbackDrafts, setFeedbackDrafts] = useState<FeedbackReviewDraftOut[]>([]);
   const [activeDraft, setActiveDraft] = useState<FeedbackReviewDraftOut | null>(null);
   const [employeeName, setEmployeeName] = useState("");
@@ -81,7 +81,7 @@ export function PeopleAnalyticsPage() {
   const [generatingFeedback, setGeneratingFeedback] = useState(false);
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
-  // ---- Tab 3: Attendance (HR Admin only) ----
+  // Tab 3: Attendance (HR Admin only)
   const [attendanceReports, setAttendanceReports] = useState<AttendanceReportOut[]>([]);
   const [selectedAttendance, setSelectedAttendance] = useState<AttendanceReportOut | null>(null);
   const [attendanceTitle, setAttendanceTitle] = useState("");
@@ -672,7 +672,7 @@ export function PeopleAnalyticsPage() {
                     <div>
                       <h2 className="text-lg font-semibold text-slate-900">
                         {activeDraft.employee_name}
-                        {activeDraft.department ? ` — ${activeDraft.department}` : ""}
+                        {activeDraft.department ? ` - ${activeDraft.department}` : ""}
                       </h2>
                       <p className="text-xs text-slate-500">
                         Periode: {activeDraft.review_period} &bull; Mode: {activeDraft.mode === "okr_builder" ? "OKR Builder" : "Feedback Polish (SBI)"} &bull; Provider: {activeDraft.provider_used}

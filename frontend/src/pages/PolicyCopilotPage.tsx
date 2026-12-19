@@ -286,7 +286,7 @@ export function PolicyCopilotPage() {
                         >
                           <div className="flex items-center justify-between gap-2 mb-1">
                             <span className="font-semibold text-indigo-900">
-                              {cit.document_title} — {cit.section_label}
+                              {cit.document_title}: {cit.section_label}
                             </span>
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-indigo-700 border border-indigo-200">
                               Relevansi: {cit.score.toFixed(2)}

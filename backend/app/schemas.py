@@ -18,7 +18,7 @@ def _validate_email(value: str) -> str:
     return value
 
 
-# ---- Auth ----
+# Auth
 
 
 class LoginRequest(BaseModel):
@@ -60,7 +60,7 @@ class UserOut(BaseModel):
     created_at: datetime
 
 
-# ---- Jobs ----
+# Jobs
 
 
 class JobCreate(BaseModel):
@@ -97,7 +97,7 @@ class JobOut(BaseModel):
     created_at: datetime
 
 
-# ---- Rubrics ----
+# Rubrics
 
 
 class RubricGenerateRequest(BaseModel):
@@ -132,7 +132,7 @@ class RubricGenerateResponse(BaseModel):
     jd_markdown: str | None = None
 
 
-# ---- Screening & Candidates ----
+# Screening & Candidates
 
 
 class CandidatePIIOut(BaseModel):
@@ -240,7 +240,7 @@ class JobWithStatsOut(JobOut):
     rubric_status: str | None = None
 
 
-# ---- Settings ----
+# Settings
 
 
 class AISettingsOut(BaseModel):
@@ -320,7 +320,7 @@ class NotificationTestOut(BaseModel):
     message: str
 
 
-# ---- Audit ----
+# Audit
 
 class AuditLogOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -334,7 +334,7 @@ class AuditLogOut(BaseModel):
     timestamp: datetime
 
 
-# ---- Health ----
+# Health
 
 
 class HealthOut(BaseModel):
@@ -342,7 +342,7 @@ class HealthOut(BaseModel):
     app: str
     version: str
 
-# ---- Interview & Scorecard (Phase 2) ----
+# Interview & Scorecard (Phase 2)
 
 
 class InterviewCreate(BaseModel):
@@ -428,7 +428,7 @@ class InterviewAudioOut(BaseModel):
     audio_expires_at: datetime | None = None
 
 
-# ---- Scheduling & Follow-up (Phase 3) ----
+# Scheduling & Follow-up (Phase 3)
 
 InviteChannel = Literal["email", "whatsapp", "both"]
 InviteStatus = Literal["sent", "booked", "rescheduled", "escalated_to_hr", "expired"]
@@ -549,9 +549,7 @@ class ReminderRunOut(BaseModel):
     total: int = 0
 
 
-# ---------------------------------------------------------------------------
 # Module 4: Performance, Engagement & People Analytics
-# ---------------------------------------------------------------------------
 
 
 class SurveyThemeOut(BaseModel):

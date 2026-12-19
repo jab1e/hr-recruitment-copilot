@@ -287,7 +287,7 @@ class BatchJobItem(Base):
     batch: Mapped[BatchJob] = relationship(back_populates="items")
 
 
-# ---- Phase 2 & 3 schema hooks ----
+# Phase 2 & 3 schema hooks
 
 
 class Interview(Base):
@@ -336,7 +336,7 @@ class Scorecard(Base):
     rubric: Mapped[Rubric] = relationship(back_populates="scorecards")
 
 
-# ---- Phase 3: Penjadwalan, undangan, dan follow-up kandidat ----
+# Phase 3: Penjadwalan, undangan, dan follow-up kandidat
 
 
 class AvailabilitySlot(Base):

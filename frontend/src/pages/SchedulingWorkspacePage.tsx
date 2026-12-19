@@ -86,7 +86,7 @@ function toIso(value: string): string | null {
 }
 
 function formatDateTime(value?: string | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("id-ID", {
@@ -400,7 +400,7 @@ export function SchedulingWorkspacePage() {
             ← Kembali ke daftar lowongan
           </Link>
           <h1 className="text-2xl font-bold text-slate-900">
-            Workspace Penjadwalan — {job?.title || "Lowongan"}
+            Workspace Penjadwalan: {job?.title || "Lowongan"}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             Kelola slot interviewer, undangan jadwal, follow-up, dan eskalasi kandidat.
@@ -623,7 +623,7 @@ export function SchedulingWorkspacePage() {
 
             {reminderResult && (
               <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
-                Hasil reminder terakhir — dipindai: {reminderResult.scanned ?? 0}, H-1 dikirim:{" "}
+                Hasil reminder terakhir: dipindai: {reminderResult.scanned ?? 0}, H-1 dikirim:{" "}
                 {reminderResult.h1_sent ?? reminderResult.h1 ?? 0}, H-2 jam dikirim:{" "}
                 {reminderResult.h2h_sent ?? reminderResult.h2h ?? 0}.
               </div>

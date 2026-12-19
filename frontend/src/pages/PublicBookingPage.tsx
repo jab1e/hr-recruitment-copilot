@@ -13,7 +13,7 @@ import { apiFetch, downloadBlob } from "../api/client";
 import type { AvailabilitySlotOut, InviteReplyOut, PublicBookingOut } from "../types";
 
 function formatDateTime(value?: string | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("id-ID", {
@@ -23,7 +23,7 @@ function formatDateTime(value?: string | null): string {
 }
 
 function formatSlot(slot: AvailabilitySlotOut): string {
-  return `${formatDateTime(slot.start_time)} — ${formatDateTime(slot.end_time)}`;
+  return `${formatDateTime(slot.start_time)} s/d ${formatDateTime(slot.end_time)}`;
 }
 
 export function PublicBookingPage() {

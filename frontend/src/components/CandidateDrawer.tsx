@@ -162,7 +162,7 @@ export function CandidateDrawer({ candidate, userRole, blindMode, onClose, onUpd
                 disabled={blindMode}
                 title={
                   blindMode
-                    ? "Blind Mode aktif — CV asli tidak dapat diunduh"
+                    ? "Blind Mode aktif: CV asli tidak dapat diunduh"
                     : "Lihat / Unduh CV Asli"
                 }
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -290,7 +290,7 @@ export function CandidateDrawer({ candidate, userRole, blindMode, onClose, onUpd
             <div className="mt-4 space-y-2">
               {candidate.reviews.map((r) => (
                 <div key={r.id} className="text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 p-2">
-                  <span className="font-semibold">{r.reviewer_name || `User #${r.reviewer_id}`}</span> —{" "}
+                  <span className="font-semibold">{r.reviewer_name || `User #${r.reviewer_id}`}</span>:{" "}
                   <span className="uppercase font-medium text-indigo-700">{r.vote}</span>
                   {r.comment && <p className="text-slate-600 mt-1">{r.comment}</p>}
                 </div>

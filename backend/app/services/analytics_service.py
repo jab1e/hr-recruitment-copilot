@@ -22,9 +22,7 @@ from app.models import (
 )
 from app.schemas import FeedbackAssistIn
 
-# ---------------------------------------------------------------------------
 # Tabular file reader (CSV & XLSX)
-# ---------------------------------------------------------------------------
 
 
 def _read_tabular_rows(filename: str, content_bytes: bytes) -> list[dict[str, str]]:
@@ -81,9 +79,7 @@ def _to_float(value: str) -> float | None:
         return None
 
 
-# ---------------------------------------------------------------------------
 # 1. Survey & Exit Interview Analysis
-# ---------------------------------------------------------------------------
 
 _POSITIVE_WORDS = (
     "bagus",
@@ -396,9 +392,7 @@ def export_survey_xlsx(report: SurveyAnalysis) -> bytes:
     return buf.getvalue()
 
 
-# ---------------------------------------------------------------------------
 # 2. Feedback & OKR Assistant
-# ---------------------------------------------------------------------------
 
 _BIAS_WORDS = (
     "malas",
@@ -504,9 +498,7 @@ def generate_feedback_or_okr(
     return draft
 
 
-# ---------------------------------------------------------------------------
 # 3. Attendance & Burnout Anomaly Analysis
-# ---------------------------------------------------------------------------
 
 _ABSENCE_STATUSES = {"absen", "alpha", "mangkir", "absent"}
 

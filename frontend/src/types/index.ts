@@ -243,7 +243,7 @@ export interface ScorecardGenerateResponse {
   scorecard: Scorecard;
 }
 
-// ---- Scheduling & Follow-up (Phase 3) ----
+// Scheduling & Follow-up (Phase 3)
 
 export type InviteChannel = "email" | "whatsapp" | "both";
 export type InviteStatus =
@@ -447,7 +447,7 @@ export interface PublicOnboardingOut {
   documents: OnboardingDocumentOut[];
 }
 
-// ---- Module 4: Performance, Engagement & People Analytics ----
+// Module 4: Performance, Engagement & People Analytics
 
 export type SurveyType = "engagement" | "exit_interview" | "pulse";
 

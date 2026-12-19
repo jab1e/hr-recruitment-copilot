@@ -40,7 +40,7 @@ export function ScreeningWorkspacePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Screening Workspace — {job?.title}</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Screening Workspace: {job?.title}</h1>
           <p className="text-sm text-slate-500">
             Skor dihitung deterministik dari rubrik. Tidak ada auto-reject otomatis.
           </p>
