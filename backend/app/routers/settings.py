@@ -7,7 +7,8 @@ import os
 from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -18,6 +19,8 @@ from app.schemas import (
     AISettingsOut,
     AISettingsUpdate,
     AuditLogOut,
+    CompanyProfileOut,
+    CompanyProfileUpdate,
     NotificationSettingsOut,
     NotificationSettingsUpdate,
     NotificationTestOut,
@@ -25,7 +28,13 @@ from app.schemas import (
     RetentionSettings,
     TestEmailIn,
 )
-from app.security import require_roles
+from app.security import get_current_user, require_roles
+from app.services.company_profile import (
+    get_company_logo_path,
+    get_company_profile,
+    save_company_logo,
+    save_company_profile,
+)
 from app.services.notification_service import (
     DEFAULT_WEBHOOK_EVENTS,
     send_test_email,
@@ -399,3 +408,50 @@ def retention_preview(
     return RetentionPreviewOut(
         **get_retention_preview(db, retention_days=retention_days, soon_days=soon_days)
     )
+
+
+@router.get("/company-profile", response_model=CompanyProfileOut)
+def read_company_profile(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> CompanyProfileOut:
+    """Read company profile & letterhead settings (authenticated users)."""
+    return CompanyProfileOut(**get_company_profile(db))
+
+
+@router.put("/company-profile", response_model=CompanyProfileOut, dependencies=_HR_ONLY)
+def update_company_profile(
+    payload: CompanyProfileUpdate,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(require_roles(UserRole.HR_ADMIN))],
+) -> CompanyProfileOut:
+    """Update company profile & letterhead settings (HR admin only)."""
+    return CompanyProfileOut(**save_company_profile(db, payload.model_dump(exclude_none=True), current_user.id))
+
+
+@router.post("/company-profile/logo", response_model=CompanyProfileOut, dependencies=_HR_ONLY)
+async def upload_company_logo(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.HR_ADMIN)),
+) -> CompanyProfileOut:
+    """Upload company logo PNG/JPG for PDF letterheads (HR admin only)."""
+    content = await file.read()
+    try:
+        profile = save_company_logo(db, file.filename or "logo.png", content, current_user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return CompanyProfileOut(**profile)
+
+
+@router.get("/company-profile/logo")
+def read_company_logo(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+):
+    """Serve the uploaded company logo image (authenticated users)."""
+    path = get_company_logo_path(db)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Logo perusahaan belum diunggah.")
+    media_type = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+    return FileResponse(path, media_type=media_type)

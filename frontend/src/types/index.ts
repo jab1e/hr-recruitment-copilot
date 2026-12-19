@@ -579,3 +579,15 @@ export interface RetentionPreview {
   active_tracked_count: number;
   items: RetentionPreviewItem[];
 }
+
+export interface CompanyProfile {
+  company_name: string;
+  company_address: string;
+  company_phone: string;
+  company_email: string;
+  company_website: string;
+  hr_signer_name: string;
+  hr_signer_title: string;
+  logo_filename: string | null;
+  has_logo: boolean;
+}

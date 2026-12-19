@@ -72,8 +72,13 @@ def export_executive_overview_xlsx(overview: DashboardOverviewOut, generated_by:
     return buffer.getvalue()
 
 
-def export_executive_overview_pdf(overview: DashboardOverviewOut, generated_by: str) -> bytes:
-    """Buat laporan eksekutif HR bulanan dalam format PDF (A4)."""
+def export_executive_overview_pdf(
+    overview: DashboardOverviewOut,
+    generated_by: str,
+    company_profile: dict | None = None,
+    logo_path: Any = None,
+) -> bytes:
+    """Buat laporan eksekutif HR bulanan dalam format PDF (A4) dengan kop surat resmi."""
     buffer = io.BytesIO()
     document = SimpleDocTemplate(
         buffer,
@@ -82,6 +87,27 @@ def export_executive_overview_pdf(overview: DashboardOverviewOut, generated_by: 
     )
     styles = getSampleStyleSheet()
     story: list[Any] = []
+
+    profile = company_profile or {}
+    company_name = str(profile.get("company_name") or "").strip()
+    if logo_path is not None and hasattr(logo_path, "exists") and logo_path.exists():
+        try:
+            from reportlab.platypus import Image as RLImage
+
+            story.append(RLImage(str(logo_path), width=42, height=42))
+        except Exception:  # noqa: BLE001
+            pass
+    if company_name:
+        story.append(Paragraph(f"<b>{html.escape(company_name)}</b>", styles["Heading2"]))
+        contact_parts = [
+            str(profile.get("company_address") or "").strip(),
+            str(profile.get("company_phone") or "").strip(),
+            str(profile.get("company_email") or "").strip(),
+        ]
+        contact_line = " | ".join(p for p in contact_parts if p)
+        if contact_line:
+            story.append(Paragraph(html.escape(contact_line), styles["Normal"]))
+        story.append(Spacer(1, 6))
 
     filters = overview.applied_filters or {}
     story.append(Paragraph("Laporan Eksekutif HR &amp; Rekrutmen", styles["Title"]))
@@ -120,6 +146,15 @@ def export_executive_overview_pdf(overview: DashboardOverviewOut, generated_by: 
     story.append(Paragraph("<b>Distribusi Match Tier</b>", styles["Heading2"]))
     for tier, count in (overview.match_tiers or {}).items():
         story.append(Paragraph(f"&bull; {html.escape(tier)}: {count} kandidat", styles["Normal"]))
+
+    signer_name = str(profile.get("hr_signer_name") or "").strip()
+    signer_title = str(profile.get("hr_signer_title") or "").strip()
+    if signer_name or signer_title:
+        story.append(Spacer(1, 18))
+        if signer_name:
+            story.append(Paragraph(f"<b>{html.escape(signer_name)}</b>", styles["Normal"]))
+        if signer_title:
+            story.append(Paragraph(html.escape(signer_title), styles["Normal"]))
 
     document.build(story)
     return buffer.getvalue()

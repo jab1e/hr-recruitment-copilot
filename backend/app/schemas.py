@@ -655,3 +655,25 @@ class DashboardOverviewOut(BaseModel):
     high_risk_attendance_anomalies: int = 0
     departments: list[str] = Field(default_factory=list)
     applied_filters: dict[str, str | None] = Field(default_factory=dict)
+
+
+class CompanyProfileOut(BaseModel):
+    company_name: str = "PT Nusantara Talenta Indonesia"
+    company_address: str = ""
+    company_phone: str = ""
+    company_email: str = ""
+    company_website: str = ""
+    hr_signer_name: str = "Kepala Departemen HR"
+    hr_signer_title: str = "HR Manager"
+    logo_filename: str | None = None
+    has_logo: bool = False
+
+
+class CompanyProfileUpdate(BaseModel):
+    company_name: str | None = None
+    company_address: str | None = None
+    company_phone: str | None = None
+    company_email: str | None = None
+    company_website: str | None = None
+    hr_signer_name: str | None = None
+    hr_signer_title: str | None = None

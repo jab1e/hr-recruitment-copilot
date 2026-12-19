@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Trash2, Wifi } from "lucide-react";
 import { apiFetch } from "../api/client";
 import { useAuth } from "../hooks/useAuth";
-import type { AISettings, AuditLog, NotificationSettingsOut, Role, User } from "../types";
+import type { AISettings, AuditLog, CompanyProfile, NotificationSettingsOut, Role, User } from "../types";
 
 export function SettingsPage() {
   const { user } = useAuth();
@@ -31,6 +31,17 @@ export function SettingsPage() {
   });
   const [smtpPassword, setSmtpPassword] = useState("");
   const [testEmailTo, setTestEmailTo] = useState("");
+  const [company, setCompany] = useState<CompanyProfile>({
+    company_name: "PT Nusantara Talenta Indonesia",
+    company_address: "",
+    company_phone: "",
+    company_email: "",
+    company_website: "",
+    hr_signer_name: "Kepala Departemen HR",
+    hr_signer_title: "HR Manager",
+    logo_filename: null,
+    has_logo: false,
+  });
   const [newUser, setNewUser] = useState<{ name: string; email: string; password: string; role: Role }>({
     name: "",
     email: "",
@@ -49,20 +60,23 @@ export function SettingsPage() {
     ];
     if (isHrAdmin) {
       requests.push(apiFetch<NotificationSettingsOut>("/settings/notifications"));
+      requests.push(apiFetch<CompanyProfile>("/settings/company-profile"));
     }
 
-    const [aiRes, retRes, logRes, usersRes, notifRes] = (await Promise.all(requests)) as [
+    const [aiRes, retRes, logRes, usersRes, notifRes, companyRes] = (await Promise.all(requests)) as [
       AISettings,
       { retention_days: number },
       AuditLog[],
       User[],
       NotificationSettingsOut?,
+      CompanyProfile?,
     ];
     setAi(aiRes);
     setRetentionDays(retRes.retention_days);
     setLogs(logRes);
     setUsers(usersRes);
     if (notifRes) setNotif(notifRes);
+    if (companyRes) setCompany(companyRes);
   }
 
   useEffect(() => {
@@ -96,6 +110,41 @@ export function SettingsPage() {
     const res = await apiFetch<{ ok: boolean; purged: number }>("/settings/retention/run", { method: "POST" });
     setStatusMsg(`Pembersihan retensi selesai: ${res.purged} file CV kedaluwarsa dihapus.`);
     load();
+  }
+
+  async function saveCompanyProfile(e: React.FormEvent) {
+    e.preventDefault();
+    const updated = await apiFetch<CompanyProfile>("/settings/company-profile", {
+      method: "PUT",
+      body: JSON.stringify({
+        company_name: company.company_name,
+        company_address: company.company_address,
+        company_phone: company.company_phone,
+        company_email: company.company_email,
+        company_website: company.company_website,
+        hr_signer_name: company.hr_signer_name,
+        hr_signer_title: company.hr_signer_title,
+      }),
+    });
+    setCompany(updated);
+    setStatusMsg("Profil perusahaan & kop surat berhasil disimpan.");
+  }
+
+  async function uploadCompanyLogoFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append("file", file);
+    try {
+      const updated = await apiFetch<CompanyProfile>("/settings/company-profile/logo", {
+        method: "POST",
+        body: formData,
+      });
+      setCompany(updated);
+      setStatusMsg("Logo perusahaan berhasil diunggah.");
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : "Gagal mengunggah logo.");
+    }
   }
 
   async function saveNotifications(e: React.FormEvent) {
@@ -286,6 +335,92 @@ export function SettingsPage() {
           </button>
         </div>
       </div>
+
+      <form onSubmit={saveCompanyProfile} className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-semibold text-slate-900">Profil Perusahaan &amp; Kop Surat Resmi</h2>
+            <p className="text-xs text-slate-500 mt-1">
+              Otomatis tampil di PDF Surat HR (Offering, PKWT, PKWTT, Paklaring) dan Laporan Eksekutif PDF.
+            </p>
+          </div>
+          {company.has_logo && (
+            <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium">
+              Logo aktif: {company.logo_filename}
+            </span>
+          )}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-slate-600">Nama Perusahaan (PT)</span>
+            <input
+              value={company.company_name}
+              onChange={(e) => setCompany({ ...company, company_name: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-slate-600">Alamat Kantor</span>
+            <input
+              value={company.company_address}
+              onChange={(e) => setCompany({ ...company, company_address: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-slate-600">Telepon</span>
+            <input
+              value={company.company_phone}
+              onChange={(e) => setCompany({ ...company, company_phone: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-slate-600">Email Resmi</span>
+            <input
+              value={company.company_email}
+              onChange={(e) => setCompany({ ...company, company_email: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-slate-600">Website</span>
+            <input
+              value={company.company_website}
+              onChange={(e) => setCompany({ ...company, company_website: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-slate-600">Logo Perusahaan (PNG/JPG, maks 2 MB)</span>
+            <input
+              type="file"
+              accept=".png,.jpg,.jpeg"
+              onChange={uploadCompanyLogoFile}
+              className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-medium"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-slate-600">Nama Penandatangan HRD</span>
+            <input
+              value={company.hr_signer_name}
+              onChange={(e) => setCompany({ ...company, hr_signer_name: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-slate-600">Jabatan Penandatangan</span>
+            <input
+              value={company.hr_signer_title}
+              onChange={(e) => setCompany({ ...company, hr_signer_title: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </label>
+        </div>
+        <button type="submit" className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+          Simpan Profil Perusahaan
+        </button>
+      </form>
 
       <form onSubmit={saveNotifications} className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
         <div>

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from io import BytesIO
+from pathlib import Path
 
 from docx import Document
 from reportlab.lib.pagesizes import A4
@@ -150,20 +151,59 @@ def export_letter_docx(letter: HRLetter) -> bytes:
     return buf.getvalue()
 
 
-def export_letter_pdf(letter: HRLetter) -> bytes:
-    """Export an HRLetter to a valid .pdf binary using reportlab."""
+def export_letter_pdf(
+    letter: HRLetter,
+    company_profile: dict | None = None,
+    logo_path: Path | None = None,
+) -> bytes:
+    """Export an HRLetter to a valid .pdf binary using reportlab with official letterhead."""
     buf = BytesIO()
     c = canvas.Canvas(buf, pagesize=A4)
     width, height = A4
-    y = height - 2 * cm
     margin_x = 2 * cm
+    y = height - 1.8 * cm
+
+    profile = company_profile or {}
+    company_name = str(profile.get("company_name") or "").strip()
+    if company_name or (logo_path and logo_path.exists()):
+        text_x = margin_x
+        if logo_path and logo_path.exists():
+            try:
+                c.drawImage(
+                    str(logo_path),
+                    margin_x,
+                    y - 1.2 * cm,
+                    width=1.4 * cm,
+                    height=1.4 * cm,
+                    preserveAspectRatio=True,
+                    mask="auto",
+                )
+                text_x = margin_x + 1.8 * cm
+            except Exception:  # noqa: BLE001
+                text_x = margin_x
+        c.setFont("Helvetica-Bold", 13)
+        c.drawString(text_x, y, company_name or "Perusahaan")
+        contact_parts = [
+            str(profile.get("company_address") or "").strip(),
+            str(profile.get("company_phone") or "").strip(),
+            str(profile.get("company_email") or "").strip(),
+            str(profile.get("company_website") or "").strip(),
+        ]
+        contact_line = " | ".join(p for p in contact_parts if p)
+        if contact_line:
+            c.setFont("Helvetica", 8.5)
+            c.drawString(text_x, y - 13, contact_line[:110])
+        y -= 1.5 * cm
+        c.setLineWidth(1)
+        c.line(margin_x, y, width - margin_x, y)
+        y -= 0.8 * cm
 
     for raw_line in letter.rendered_markdown.splitlines():
         clean = raw_line.strip().replace("**", "").replace("&nbsp;", " ")
         if not clean:
             y -= 8
             continue
-        if y < 2 * cm:
+        if y < 2.5 * cm:
             c.showPage()
             y = height - 2 * cm
         if clean.startswith("# "):
@@ -172,18 +212,32 @@ def export_letter_pdf(letter: HRLetter) -> bytes:
             y -= 20
         else:
             c.setFont("Helvetica", 10)
-            # Wrap long lines simply at 90 chars
             text = clean
             while len(text) > 90:
                 c.drawString(margin_x, y, text[:90])
                 text = text[90:]
                 y -= 14
-                if y < 2 * cm:
+                if y < 2.5 * cm:
                     c.showPage()
                     y = height - 2 * cm
                     c.setFont("Helvetica", 10)
             c.drawString(margin_x, y, text)
             y -= 14
+
+    signer_name = str(profile.get("hr_signer_name") or "").strip()
+    signer_title = str(profile.get("hr_signer_title") or "").strip()
+    if signer_name or signer_title:
+        y -= 24
+        if y < 3 * cm:
+            c.showPage()
+            y = height - 2.5 * cm
+        if signer_name:
+            c.setFont("Helvetica-Bold", 10)
+            c.drawString(margin_x, y, signer_name)
+            y -= 13
+        if signer_title:
+            c.setFont("Helvetica", 9.5)
+            c.drawString(margin_x, y, signer_title)
 
     c.save()
     return buf.getvalue()

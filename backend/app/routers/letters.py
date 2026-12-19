@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import AuditAction, AuditLog, Candidate, HRLetter, Job, User, UserRole
 from app.security import decrypt_pii, require_roles
+from app.services.company_profile import get_company_logo_path, get_company_profile
 from app.services.letters_service import (
     VALID_LETTER_TYPES,
     export_letter_docx,
@@ -117,6 +118,12 @@ def create_letter(
     seq = db.query(HRLetter).count() + 1
     letter_number = generate_letter_number(body.letter_type, seq)
 
+    payload_data = dict(body.payload_json or {})
+    profile = get_company_profile(db)
+    payload_data.setdefault("company_name", profile.get("company_name"))
+    payload_data.setdefault("hr_signer_name", profile.get("hr_signer_name"))
+    payload_data.setdefault("hr_signer_title", profile.get("hr_signer_title"))
+
     try:
         rendered_md = render_letter_markdown(
             letter_type=body.letter_type,
@@ -127,7 +134,7 @@ def create_letter(
             start_date=body.start_date,
             end_date=body.end_date,
             salary_idr=body.salary_idr,
-            payload=body.payload_json,
+            payload=payload_data,
         )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
@@ -143,7 +150,7 @@ def create_letter(
         start_date=body.start_date,
         end_date=body.end_date,
         salary_idr=body.salary_idr,
-        payload_json=body.payload_json or {},
+        payload_json=payload_data,
         rendered_markdown=rendered_md,
         created_by=current_user.id,
     )
@@ -207,7 +214,11 @@ def download_letter_pdf(
     letter = db.get(HRLetter, letter_id)
     if not letter:
         raise HTTPException(status_code=404, detail="Surat HR tidak ditemukan.")
-    content = export_letter_pdf(letter)
+    content = export_letter_pdf(
+        letter,
+        company_profile=get_company_profile(db),
+        logo_path=get_company_logo_path(db),
+    )
     filename = f"surat-{letter.letter_type}-{letter.id}.pdf"
     return Response(
         content=content,

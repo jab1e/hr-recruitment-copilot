@@ -279,8 +279,15 @@ def export_overview_pdf(
     db: Session = Depends(get_db),
     current_user: User = hr_or_hm_dep,
 ) -> Response:
+    from app.services.company_profile import get_company_logo_path, get_company_profile
+
     overview = _build_dashboard_overview(db, current_user, department=department, date_from=date_from, date_to=date_to)
-    content = export_executive_overview_pdf(overview, generated_by=current_user.name)
+    content = export_executive_overview_pdf(
+        overview,
+        generated_by=current_user.name,
+        company_profile=get_company_profile(db),
+        logo_path=get_company_logo_path(db),
+    )
     return Response(
         content=content,
         media_type="application/pdf",
