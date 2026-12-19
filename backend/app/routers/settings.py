@@ -1,9 +1,13 @@
 """Settings and audit endpoints (SPEC §2.5 settings.py, all HR Admin only)."""
 
+import csv
+import io
+import json
 import os
+from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -16,6 +20,7 @@ from app.schemas import (
     AuditLogOut,
     NotificationSettingsOut,
     NotificationSettingsUpdate,
+    RetentionPreviewOut,
     RetentionSettings,
 )
 from app.security import require_roles
@@ -227,11 +232,101 @@ def run_retention_now(
     return {"ok": True, "purged": purged}
 
 
+def _query_audit_logs(
+    db: Session,
+    action: str | None = None,
+    actor_id: int | None = None,
+    target_type: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+    limit: int = 100,
+) -> list[AuditLog]:
+    """Query audit log entries with optional filters (dates are YYYY-MM-DD, UTC)."""
+    stmt = select(AuditLog)
+    if action:
+        stmt = stmt.where(AuditLog.action == action)
+    if actor_id is not None:
+        stmt = stmt.where(AuditLog.actor_id == actor_id)
+    if target_type:
+        stmt = stmt.where(AuditLog.target_type == target_type)
+    if date_from:
+        start = datetime.strptime(date_from, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        stmt = stmt.where(AuditLog.timestamp >= start)
+    if date_to:
+        end = datetime.strptime(date_to, "%Y-%m-%d").replace(
+            hour=23, minute=59, second=59, microsecond=999999, tzinfo=timezone.utc
+        )
+        stmt = stmt.where(AuditLog.timestamp <= end)
+    stmt = stmt.order_by(AuditLog.timestamp.desc()).limit(limit)
+    return list(db.scalars(stmt))
+
+
 @router.get("/audit-logs", response_model=list[AuditLogOut], dependencies=_HR_ONLY)
 def list_audit_logs(
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(require_roles(UserRole.HR_ADMIN))],
+    action: str | None = None,
+    actor_id: int | None = None,
+    target_type: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
     limit: int = 100,
 ) -> list[AuditLog]:
     """List the most recent audit log entries (HR admin only)."""
-    return list(db.scalars(select(AuditLog).order_by(AuditLog.timestamp.desc()).limit(limit)))
+    return _query_audit_logs(db, action, actor_id, target_type, date_from, date_to, limit)
+
+
+@router.get("/audit-logs/export/csv", dependencies=_HR_ONLY)
+def export_audit_logs_csv(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(require_roles(UserRole.HR_ADMIN))],
+    action: str | None = None,
+    actor_id: int | None = None,
+    target_type: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+    limit: int = 100,
+) -> Response:
+    """Export filtered audit logs as a UTF-8 CSV (HR admin only)."""
+    logs = _query_audit_logs(db, action, actor_id, target_type, date_from, date_to, limit)
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(
+        ["id", "timestamp", "actor_id", "action", "target_type", "target_id", "details_json"]
+    )
+    for log in logs:
+        timestamp = log.timestamp.isoformat() if log.timestamp else ""
+        details = json.dumps(log.details_json, ensure_ascii=False) if log.details_json is not None else ""
+        writer.writerow(
+            [
+                log.id,
+                timestamp,
+                log.actor_id if log.actor_id is not None else "",
+                log.action,
+                log.target_type or "",
+                log.target_id if log.target_id is not None else "",
+                details,
+            ]
+        )
+    return Response(
+        content=("\ufeff" + buffer.getvalue()).encode("utf-8"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="audit_logs.csv"'},
+    )
+
+
+@router.get("/retention/preview", response_model=RetentionPreviewOut, dependencies=_HR_ONLY)
+def retention_preview(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(require_roles(UserRole.HR_ADMIN))],
+    soon_days: int = 14,
+) -> RetentionPreviewOut:
+    """Preview retention status across tracked CV files, audio and documents."""
+    saved = _get_setting(db, RETENTION_KEY)
+    overrides = (saved.value_json if saved else {}) or {}
+    retention_days = int(overrides.get("retention_days", settings.DEFAULT_RETENTION_DAYS))
+    from app.services.retention import get_retention_preview
+
+    return RetentionPreviewOut(
+        **get_retention_preview(db, retention_days=retention_days, soon_days=soon_days)
+    )

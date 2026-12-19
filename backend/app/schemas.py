@@ -261,6 +261,23 @@ class RetentionSettings(BaseModel):
     retention_days: int = Field(ge=1, le=3650)
 
 
+class RetentionPreviewItemOut(BaseModel):
+    category: Literal["cv_file", "interview_audio", "onboarding_document"]
+    record_id: int
+    label: str
+    expires_at: datetime
+    days_remaining: int
+    is_expired: bool
+
+
+class RetentionPreviewOut(BaseModel):
+    retention_days: int
+    expired_count: int
+    expiring_soon_count: int
+    active_tracked_count: int
+    items: list[RetentionPreviewItemOut] = Field(default_factory=list)
+
+
 class NotificationSettingsOut(BaseModel):
     smtp_host: str = ""
     smtp_port: int = 587

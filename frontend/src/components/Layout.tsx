@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { BarChart3, BookOpen, Briefcase, FileText, LogOut, Moon, Settings, ShieldCheck, Sun, UserCheck } from "lucide-react";
+import { BarChart3, BookOpen, Briefcase, FileText, LogOut, Moon, Settings, ShieldAlert, ShieldCheck, Sun, UserCheck } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
 
@@ -73,6 +73,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   >
                     <UserCheck className="w-4 h-4" />
                     Onboarding
+                  </Link>
+                  <Link
+                    to="/compliance"
+                    className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
+                      location.pathname === "/compliance"
+                        ? "bg-indigo-50 text-indigo-700 font-medium"
+                        : "text-slate-600 hover:bg-slate-100"
+                    }`}
+                  >
+                    <ShieldAlert className="w-4 h-4" />
+                    Kepatuhan
                   </Link>
                   <Link
                     to="/settings"

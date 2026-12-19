@@ -555,3 +555,22 @@ export interface DashboardOverview {
   onboarding_completed: number;
   high_risk_attendance_anomalies: number;
 }
+
+export type RetentionCategory = "cv_file" | "interview_audio" | "onboarding_document";
+
+export interface RetentionPreviewItem {
+  category: RetentionCategory;
+  record_id: number;
+  label: string;
+  expires_at: string;
+  days_remaining: number;
+  is_expired: boolean;
+}
+
+export interface RetentionPreview {
+  retention_days: number;
+  expired_count: number;
+  expiring_soon_count: number;
+  active_tracked_count: number;
+  items: RetentionPreviewItem[];
+}

@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
+import { CompliancePage } from "./pages/CompliancePage";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { ThemeProvider } from "./hooks/useTheme";
 import { InterviewWorkspacePage } from "./pages/InterviewWorkspacePage";
@@ -40,6 +41,14 @@ function SettingsRoute() {
   return <SettingsPage />;
 }
 
+function ComplianceRoute() {
+  const { user } = useAuth();
+  if (user?.role !== "hr_admin") {
+    return <Navigate to="/" replace />;
+  }
+  return <CompliancePage />;
+}
+
 function LettersRoute() {
   const { user } = useAuth();
   if (user?.role !== "hr_admin") {
@@ -76,6 +85,7 @@ export function App() {
               <Route path="/letters" element={<LettersRoute />} />
               <Route path="/onboarding" element={<OnboardingRoute />} />
               <Route path="/settings" element={<SettingsRoute />} />
+              <Route path="/compliance" element={<ComplianceRoute />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
