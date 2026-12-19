@@ -20,9 +20,12 @@ if (-not (Test-Path (Join-Path $FrontendDir "node_modules"))) {
 
 if ($SeedDemo) {
     Write-Host "Menjalankan seed data demo..." -ForegroundColor Cyan
+    Push-Location $BackendDir
     & $VenvPython (Join-Path $RootDir "scripts\seed_demo.py")
-    if ($LASTEXITCODE -ne 0) {
-        exit $LASTEXITCODE
+    $seedExit = $LASTEXITCODE
+    Pop-Location
+    if ($seedExit -ne 0) {
+        exit $seedExit
     }
 }
 
