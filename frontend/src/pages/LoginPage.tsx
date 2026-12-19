@@ -4,8 +4,9 @@ import { useAuth } from "../hooks/useAuth";
 
 export function LoginPage() {
   const { login } = useAuth();
-  const [email, setEmail] = useState("hr@kantor.local");
-  const [password, setPassword] = useState("hradmin123");
+  const isDev = import.meta.env.DEV;
+  const [email, setEmail] = useState(isDev ? "hr@kantor.local" : "");
+  const [password, setPassword] = useState(isDev ? "hradmin123" : "");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -23,52 +24,58 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-8 space-y-6">
+    <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950 px-4">
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-8 space-y-6">
         <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-7 h-7 text-indigo-600" />
+          <ShieldCheck className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
           <div>
-            <h1 className="text-xl font-bold text-slate-900">HR Recruitment Copilot</h1>
-            <p className="text-xs text-slate-500">Dashboard Internal Tim HR & Hiring Manager</p>
+            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">HR Recruitment Copilot</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Dashboard Internal Tim HR & Hiring Manager</p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Email</label>
             <input
               type="email"
               required
+              autoComplete="email"
+              placeholder="nama@kantor.co.id"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Kata Sandi</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Kata Sandi</label>
             <input
               type="password"
               required
+              autoComplete="current-password"
+              placeholder="Masukkan kata sandi"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             />
           </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+            className="w-full py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 disabled:opacity-60"
           >
             {loading ? "Memproses..." : "Masuk"}
           </button>
         </form>
 
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 space-y-1">
-          <p className="font-semibold text-slate-700">Akun Default (Dev):</p>
-          <p>HR Admin: <code>hr@kantor.local</code> / <code>hradmin123</code></p>
-          <p>Hiring Manager: <code>hm@kantor.local</code> / <code>hm123456</code></p>
-        </div>
+        {isDev && (
+          <div className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+            <p className="font-semibold text-slate-700 dark:text-slate-200">Akun Default (Dev):</p>
+            <p>HR Admin: <code>hr@kantor.local</code> / <code>hradmin123</code></p>
+            <p>Hiring Manager: <code>hm@kantor.local</code> / <code>hm123456</code></p>
+          </div>
+        )}
       </div>
     </div>
   );

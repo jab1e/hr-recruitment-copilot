@@ -1,10 +1,11 @@
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: hr_copilot
       POSTGRES_USER: hr_copilot
-      POSTGRES_PASSWORD: hr_copilot_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hr_copilot_password}
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
@@ -15,10 +16,11 @@ services:
 
   backend:
     build: ./backend
+    restart: unless-stopped
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql+psycopg://hr_copilot:hr_copilot_password@postgres:5432/hr_copilot
+      DATABASE_URL: postgresql+psycopg://hr_copilot:${POSTGRES_PASSWORD:-hr_copilot_password}@postgres:5432/hr_copilot
       STORAGE_DIR: /app/data/cv_files
     volumes:
       - cv_storage:/app/data/cv_files
@@ -26,14 +28,15 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
 
   frontend:
     build: ./frontend
+    restart: unless-stopped
     depends_on:
       - backend
     ports:
-      - "3000:80"
+      - "${APP_PORT:-3000}:80"
 
 volumes:
   pg_data:

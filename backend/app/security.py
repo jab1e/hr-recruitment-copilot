@@ -44,6 +44,9 @@ def verify_password(password: str, password_hash: str) -> bool:
 
 
 def _fernet() -> Fernet:
+    pii_key = settings.PII_ENCRYPTION_KEY.strip()
+    if pii_key:
+        return Fernet(pii_key.encode("ascii"))
     key = base64.urlsafe_b64encode(
         hashlib.sha256(settings.APP_SECRET_KEY.encode()).digest()
     )

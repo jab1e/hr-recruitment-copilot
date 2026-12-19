@@ -13,71 +13,94 @@ URL default:
 - Frontend: `http://127.0.0.1:5173`
 - Backend API Docs: `http://127.0.0.1:8000/docs`
 
-Akun default:
+Akun default (hanya mode dev):
 - **HR Admin**: `hr@kantor.local` / `hradmin123`
 - **Hiring Manager**: `hm@kantor.local` / `hm123456`
 
-*(Segera ubah password default saat deploy ke server kantor.)*
+*(Build produksi tidak menampilkan atau mengisi otomatis akun default di halaman login.)*
 
 ---
 
-## 2. Deploy Produksi dengan Docker Compose
+## 2. Generate `.env` Produksi & Pre-flight Check
 
-1. Salin `.env.example` menjadi `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Isi variabel wajib produksi:
-   ```env
-   APP_ENV=production
-   SECRET_KEY=<random-string-minimal-32-karakter>
-   PII_ENCRYPTION_KEY=<fernet-key-valid>
-   CORS_ORIGINS=https://hr.kantor.internal
-   PUBLIC_BOOKING_BASE_URL=https://hr.kantor.internal/booking
-   ```
-3. Jalankan container:
+Gunakan skrip otomatis agar secret dibuat acak dengan aman:
+
+```powershell
+python scripts/init_production_env.py --output .env --domain hr.kantor.internal
+python scripts/preflight_check.py --env-file .env
+```
+
+Variabel utama yang disiapkan:
+- `APP_ENV=production`
+- `APP_SECRET_KEY`: secret acak minimal 32 karakter
+- `PII_ENCRYPTION_KEY`: Fernet key valid untuk enkripsi vault PII kandidat
+- `POSTGRES_PASSWORD`: password acak PostgreSQL untuk `docker-compose.yml`
+- `CORS_ORIGINS`: origin HTTPS yang diizinkan (mendukung format koma-terpisah atau JSON array)
+- `PUBLIC_BOOKING_BASE_URL`: URL publik portal booking kandidat berbasis HTTPS
+
+---
+
+## 3. Deploy Produksi dengan Docker Compose
+
+1. Jalankan container:
    ```bash
    docker compose up -d --build
    ```
-4. Cek health endpoint:
+2. Cek health endpoint:
    ```bash
    curl http://127.0.0.1:8000/health
+   curl http://127.0.0.1:3000/health
    ```
 
 ---
 
-## 3. Contoh Reverse Proxy HTTPS (Caddy / Nginx)
+## 4. Reverse Proxy HTTPS (Caddy)
 
-**Caddy** (`Caddyfile`):
+Gunakan template di [deploy/Caddyfile](../deploy/Caddyfile) yang mengarahkan `{$HR_DOMAIN:hr.kantor.internal}` ke container frontend `127.0.0.1:3000` (sudah meneruskan `/api/` dan stream SSE `/api/batches/` ke backend).
+
 ```caddy
-hr.kantor.internal {
-    reverse_proxy 127.0.0.1:5173
-    handle /api/* {
-        reverse_proxy 127.0.0.1:8000
+{$HR_DOMAIN:hr.kantor.internal} {
+    # Untuk LAN internal tanpa DNS publik, aktifkan:
+    # tls internal
+    reverse_proxy 127.0.0.1:3000 {
+        flush_interval -1
     }
 }
 ```
 
 ---
 
-## 4. Jadwal Backup Harian Database
+## 5. Jadwal Backup Harian Database
 
-Gunakan skrip `scripts/backup_db.py`:
+Gunakan `scripts/backup_db.py` (mendukung rotasi `--keep-last 30` secara default):
 
-- **Windows Task Scheduler** (jalankan setiap hari pukul 02:00):
-  - Program: `D:\AI Agent\Antigravity\hr-recruitment-copilot\.venv\Scripts\python.exe`
-  - Arguments: `scripts\backup_db.py`
-  - Start in: `D:\AI Agent\Antigravity\hr-recruitment-copilot`
+- **Windows Task Scheduler** (helper otomatis):
+  ```powershell
+  # Pratinjau tanpa mengubah Task Scheduler
+  powershell -ExecutionPolicy Bypass -File .\scripts\install-backup-task.ps1 -WhatIf
+  # Daftarkan backup harian pukul 02:00
+  powershell -ExecutionPolicy Bypass -File .\scripts\install-backup-task.ps1
+  ```
 
 - **Linux cron**:
   ```cron
-  0 2 * * * cd /opt/hr-copilot && /usr/bin/python3 scripts/backup_db.py >> /var/log/hr-backup.log 2>&1
+  0 2 * * * cd /opt/hr-copilot && /usr/bin/python3 scripts/backup_db.py --keep-last 30 >> /var/log/hr-backup.log 2>&1
   ```
 
 ---
 
-## 5. Konfigurasi SMTP & Webhook Alert
+## 6. Konfigurasi SMTP & Webhook Alert
 
-Masuk sebagai **HR Admin** → buka halaman **Pengaturan**:
+Masuk sebagai **HR Admin** lalu buka halaman **Pengaturan**:
 - **SMTP**: Isi `SMTP Host`, `Port` (587), `User`, `Password`, `From`, lalu klik **Kirim Email Tes**.
-- **Webhook (Slack / Google Chat / WA Bridge)**: Isi `Webhook URL`, aktifkan checkbox, pilih event (`escalation`, `burnout_high_risk`, `onboarding_upload`), lalu klik **Tes Webhook**.
+- **Webhook (Slack / Google Chat / WA Bridge)**: Isi `Webhook URL`, aktifkan checkbox, pilih event (`escalation`, `burnout_high_risk`, `onboarding_upload`, `contract_reminder`), lalu klik **Tes Webhook**.
+
+---
+
+## 7. Checklist Keamanan Go-Live
+
+- [ ] `python scripts/preflight_check.py --env-file .env` selesai dengan `0 FAIL`
+- [ ] Ganti password default akun **HR Admin** dan **Hiring Manager** lewat **Pengaturan -> Manajemen Akun Pengguna**
+- [ ] HTTPS aktif lewat `deploy/Caddyfile` dan `PUBLIC_BOOKING_BASE_URL` memakai `https://`
+- [ ] Backup harian terjadwal dan diuji minimal 1 kali (`scripts/backup_db.py --dry-run`)
+- [ ] Profil perusahaan dan kop surat resmi sudah diisi di **Pengaturan**

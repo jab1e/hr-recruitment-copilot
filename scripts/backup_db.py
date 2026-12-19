@@ -22,16 +22,33 @@ def _timestamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
 
 
+def _resolve_relative_path(raw: str) -> Path:
+    path = Path(raw)
+    if path.is_absolute():
+        return path
+    project_root = Path(__file__).resolve().parents[1]
+    candidates = [
+        path.resolve(),
+        (project_root / "backend" / path).resolve(),
+        (project_root / path).resolve(),
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return (project_root / path).resolve()
+
+
 def _resolve_sqlite_path(database_url: str) -> Path:
-    # Supports sqlite:///./data/hr_copilot.db and sqlite:////abs/path.db
     prefix = "sqlite:///"
     raw = database_url[len(prefix):] if database_url.startswith(prefix) else database_url
-    path = Path(raw)
-    if not path.is_absolute():
-        # Resolve relative to project root (script's parent of scripts/)
-        project_root = Path(__file__).resolve().parents[1]
-        path = (project_root / path).resolve()
-    return path
+    return _resolve_relative_path(raw)
+
+
+def _normalize_postgres_url(database_url: str) -> str:
+    for prefix in ("postgresql+psycopg://", "postgresql+psycopg2://", "postgresql+asyncpg://"):
+        if database_url.startswith(prefix):
+            return "postgresql://" + database_url[len(prefix):]
+    return database_url
 
 
 def _backup_sqlite(database_url: str, staging_dir: Path) -> Path:
@@ -47,7 +64,8 @@ def _backup_sqlite(database_url: str, staging_dir: Path) -> Path:
 
 def _backup_postgres(database_url: str, staging_dir: Path) -> Path:
     destination = staging_dir / "postgres_dump.sql"
-    cmd = ["pg_dump", "--dbname", database_url, "--file", str(destination), "--no-owner", "--no-privileges"]
+    pg_url = _normalize_postgres_url(database_url)
+    cmd = ["pg_dump", "--dbname", pg_url, "--file", str(destination), "--no-owner", "--no-privileges"]
     try:
         subprocess.run(cmd, check=True, capture_output=True, text=True)
     except FileNotFoundError as exc:
@@ -77,7 +95,25 @@ def _build_zip(staging_dir: Path, output_zip: Path) -> Path:
     return output_zip
 
 
-def run_backup(*, database_url: str, storage_dir: str, output_dir: str, dry_run: bool = False) -> Path:
+def _prune_old_backups(output_dir: Path, keep_last: int) -> list[Path]:
+    if keep_last <= 0:
+        return []
+    archives = sorted(output_dir.glob("hr-copilot-backup-*.zip"), key=lambda p: p.name, reverse=True)
+    removed: list[Path] = []
+    for old_archive in archives[keep_last:]:
+        old_archive.unlink(missing_ok=True)
+        removed.append(old_archive)
+    return removed
+
+
+def run_backup(
+    *,
+    database_url: str,
+    storage_dir: str,
+    output_dir: str,
+    dry_run: bool = False,
+    keep_last: int = 30,
+) -> Path:
     output_dir_path = Path(output_dir)
     output_dir_path.mkdir(parents=True, exist_ok=True)
     stamp = _timestamp()
@@ -98,10 +134,7 @@ def run_backup(*, database_url: str, storage_dir: str, output_dir: str, dry_run:
         else:
             raise ValueError(f"DATABASE_URL tidak didukung untuk backup: {database_url}")
 
-        storage_path = Path(storage_dir)
-        if not storage_path.is_absolute():
-            project_root = Path(__file__).resolve().parents[1]
-            storage_path = (project_root / storage_path).resolve()
+        storage_path = _resolve_relative_path(storage_dir)
         _copy_storage(storage_path, staging_dir)
 
         if dry_run:
@@ -112,6 +145,7 @@ def run_backup(*, database_url: str, storage_dir: str, output_dir: str, dry_run:
             return output_zip
 
         archive = _build_zip(staging_dir, output_zip)
+        _prune_old_backups(output_dir_path, keep_last)
         return archive
     finally:
         # Clean staging directory unless dry-run requested it to remain.
@@ -124,6 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", default="./backups", help="Directory to write backup zip (default: ./backups)")
     parser.add_argument("--database-url", default=os.getenv("DATABASE_URL", "sqlite:///./data/hr_copilot.db"))
     parser.add_argument("--storage-dir", default=os.getenv("STORAGE_DIR", "./data/cv_files"))
+    parser.add_argument("--keep-last", type=int, default=30, help="Number of recent backup zips to retain (0 disables pruning)")
     parser.add_argument("--dry-run", action="store_true", help="Prepare staging only; do not create zip")
     args = parser.parse_args(argv)
 
@@ -133,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
             storage_dir=args.storage_dir,
             output_dir=args.output_dir,
             dry_run=args.dry_run,
+            keep_last=args.keep_last,
         )
     except Exception as exc:  # noqa: BLE001
         print(f"Backup gagal: {exc}", file=sys.stderr)

@@ -1,0 +1,14 @@
+{$HR_DOMAIN:hr.kantor.internal} {
+    # Untuk domain LAN internal tanpa DNS publik, aktifkan baris berikut:
+    # tls internal
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    reverse_proxy 127.0.0.1:3000 {
+        flush_interval -1
+    }
+}

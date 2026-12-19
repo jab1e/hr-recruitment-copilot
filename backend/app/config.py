@@ -1,15 +1,19 @@
 """Application configuration loaded from environment variables and .env files."""
 
 from functools import lru_cache
+import json
+from typing import Annotated
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from cryptography.fernet import Fernet
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """Runtime settings for the HR Recruitment Copilot backend (SPEC §2.1)."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(".env", "../.env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -18,6 +22,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./data/hr_copilot.db"
     STORAGE_DIR: str = "./data/cv_files"
     APP_SECRET_KEY: str = "dev-secret-change-in-production-min-32-chars!"
+    PII_ENCRYPTION_KEY: str = ""
     AI_PROVIDER: str = "mock"  # "mock" | "gemini" | "openai_compatible"
     AI_BASE_URL: str = ""
     AI_API_KEY: str = ""
@@ -31,7 +36,22 @@ class Settings(BaseSettings):
     API_PREFIX: str = "/api"
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_HOURS: int = 24
-    CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    CORS_ORIGINS: Annotated[list[str], NoDecode] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            stripped = value.strip()
+            if not stripped:
+                return []
+            if stripped.startswith("["):
+                return json.loads(stripped)
+            return [item.strip() for item in stripped.split(",") if item.strip()]
+        return value
 
 
 def validate_production_security(settings_obj: "Settings | None" = None) -> None:
@@ -44,6 +64,14 @@ def validate_production_security(settings_obj: "Settings | None" = None) -> None
                 "APP_SECRET_KEY tidak aman untuk produksi. "
                 "Set APP_SECRET_KEY acak minimal 32 karakter saat APP_ENV=production."
             )
+    pii_key = cfg.PII_ENCRYPTION_KEY.strip()
+    if pii_key:
+        try:
+            Fernet(pii_key.encode("ascii"))
+        except (ValueError, TypeError) as exc:
+            raise RuntimeError(
+                "PII_ENCRYPTION_KEY tidak valid. Gunakan Fernet key yang valid."
+            ) from exc
 
 
 @lru_cache
