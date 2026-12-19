@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings, validate_production_security
 from app.database import SessionLocal, init_db
 from app.routers import (
+    analytics,
     auth,
     interviews,
     jobs,
@@ -74,6 +75,7 @@ app.include_router(scheduling.router, prefix=settings.API_PREFIX)
 app.include_router(letters.router, prefix=settings.API_PREFIX)
 app.include_router(policies.router, prefix=settings.API_PREFIX)
 app.include_router(onboarding.router, prefix=settings.API_PREFIX)
+app.include_router(analytics.router, prefix=settings.API_PREFIX)
 app.include_router(settings_router.router, prefix=settings.API_PREFIX)
 
 

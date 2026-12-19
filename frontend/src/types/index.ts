@@ -443,3 +443,98 @@ export interface PublicOnboardingOut {
   status: "pending_docs" | "in_review" | "completed";
   documents: OnboardingDocumentOut[];
 }
+
+// ---- Module 4: Performance, Engagement & People Analytics ----
+
+export type SurveyType = "engagement" | "exit_interview" | "pulse";
+
+export interface SurveySentimentBreakdown {
+  positive: number;
+  neutral: number;
+  negative: number;
+}
+
+export interface SurveyThemeItem {
+  theme: string;
+  count: number;
+  sentiment: string;
+  sample_quotes: string[];
+}
+
+export interface SurveyDivisionBreakdownItem {
+  division: string;
+  count: number;
+  avg_score: number | null;
+  negative_count: number;
+}
+
+export interface SurveyAnalysisOut {
+  id: number;
+  title: string;
+  survey_type: SurveyType;
+  original_filename: string;
+  total_responses: number;
+  sentiment_breakdown_json: SurveySentimentBreakdown;
+  themes_json: SurveyThemeItem[];
+  division_breakdown_json: SurveyDivisionBreakdownItem[];
+  actionable_insights_json: string[];
+  summary_id: string;
+  provider_used: string;
+  created_by: number;
+  created_at: string;
+}
+
+export type FeedbackAssistMode = "feedback_polish" | "okr_builder";
+
+export interface SuggestedOKR {
+  objective: string;
+  key_results: string[];
+}
+
+export interface FeedbackReviewDraftOut {
+  id: number;
+  employee_name: string;
+  department: string | null;
+  review_period: string;
+  mode: FeedbackAssistMode;
+  raw_notes: string;
+  polished_feedback_id: string;
+  bias_flags_json: string[];
+  suggested_okrs_json: SuggestedOKR[];
+  provider_used: string;
+  created_by: number;
+  created_at: string;
+}
+
+export interface FeedbackAssistCreate {
+  employee_name: string;
+  department?: string | null;
+  review_period: string;
+  mode: FeedbackAssistMode;
+  raw_notes: string;
+}
+
+export interface AttendanceAnomalyItem {
+  employee_name: string;
+  division: string;
+  late_count: number;
+  total_overtime_hours: number;
+  absence_days: number;
+  risk_level: "high" | "medium";
+  flags: string[];
+}
+
+export interface AttendanceReportOut {
+  id: number;
+  title: string;
+  period_label: string;
+  original_filename: string;
+  total_employees: number;
+  total_records: number;
+  anomalies_count: number;
+  high_risk_count: number;
+  anomalies_json: AttendanceAnomalyItem[];
+  summary_id: string;
+  created_by: number;
+  created_at: string;
+}

@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { BookOpen, Briefcase, FileText, LogOut, Settings, ShieldCheck, UserCheck } from "lucide-react";
+import { BarChart3, BookOpen, Briefcase, FileText, LogOut, Settings, ShieldCheck, UserCheck } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -36,6 +36,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
               >
                 <BookOpen className="w-4 h-4" />
                 Policy Copilot
+              </Link>
+              <Link
+                to="/analytics"
+                className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 ${
+                  location.pathname === "/analytics"
+                    ? "bg-indigo-50 text-indigo-700 font-medium"
+                    : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                <BarChart3 className="w-4 h-4" />
+                People Analytics
               </Link>
               {user?.role === "hr_admin" && (
                 <>

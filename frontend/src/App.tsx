@@ -7,6 +7,7 @@ import { JobsDashboardPage } from "./pages/JobsDashboardPage";
 import { LettersPage } from "./pages/LettersPage";
 import { LoginPage } from "./pages/LoginPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
+import { PeopleAnalyticsPage } from "./pages/PeopleAnalyticsPage";
 import { PolicyCopilotPage } from "./pages/PolicyCopilotPage";
 import { PublicBookingPage } from "./pages/PublicBookingPage";
 import { PublicOnboardingPage } from "./pages/PublicOnboardingPage";
@@ -69,6 +70,7 @@ export function App() {
             <Route path="/jobs/:id/scheduling" element={<SchedulingWorkspacePage />} />
             <Route path="/jobs/:id/interviews" element={<InterviewWorkspacePage />} />
             <Route path="/policies" element={<PolicyCopilotPage />} />
+            <Route path="/analytics" element={<PeopleAnalyticsPage />} />
             <Route path="/letters" element={<LettersRoute />} />
             <Route path="/onboarding" element={<OnboardingRoute />} />
             <Route path="/settings" element={<SettingsRoute />} />

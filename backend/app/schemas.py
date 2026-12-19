@@ -506,3 +506,97 @@ class ReminderRunOut(BaseModel):
     reminder_h2h: int = 0
     scanned: int = 0
     total: int = 0
+
+
+# ---------------------------------------------------------------------------
+# Module 4: Performance, Engagement & People Analytics
+# ---------------------------------------------------------------------------
+
+
+class SurveyThemeOut(BaseModel):
+    theme: str
+    count: int
+    sentiment: str
+    sample_quotes: list[str] = Field(default_factory=list)
+
+
+class SurveyDivisionOut(BaseModel):
+    division: str
+    count: int
+    avg_score: float | None = None
+    negative_count: int = 0
+
+
+class SurveyAnalysisOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    survey_type: str
+    original_filename: str
+    total_responses: int
+    sentiment_breakdown_json: dict[str, int]
+    themes_json: list[dict[str, Any]]
+    division_breakdown_json: list[dict[str, Any]]
+    actionable_insights_json: list[str]
+    summary_id: str
+    provider_used: str
+    created_by: int
+    created_at: datetime
+
+
+class FeedbackAssistIn(BaseModel):
+    employee_name: str = Field(min_length=1, max_length=255)
+    department: str | None = Field(default=None, max_length=255)
+    review_period: str = Field(min_length=1, max_length=100)
+    mode: str = Field(default="feedback_polish", pattern="^(feedback_polish|okr_builder)$")
+    raw_notes: str = Field(min_length=1, max_length=8000)
+
+
+class OKRSuggestionOut(BaseModel):
+    objective: str
+    key_results: list[str] = Field(default_factory=list)
+
+
+class FeedbackReviewDraftOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    employee_name: str
+    department: str | None = None
+    review_period: str
+    mode: str
+    raw_notes: str
+    polished_feedback_id: str
+    bias_flags_json: list[str]
+    suggested_okrs_json: list[dict[str, Any]]
+    provider_used: str
+    created_by: int
+    created_at: datetime
+
+
+class AttendanceAnomalyOut(BaseModel):
+    employee_name: str
+    division: str
+    late_count: int
+    total_overtime_hours: float
+    absence_days: int
+    risk_level: str
+    flags: list[str] = Field(default_factory=list)
+
+
+class AttendanceReportOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    period_label: str
+    original_filename: str
+    total_employees: int
+    total_records: int
+    anomalies_count: int
+    high_risk_count: int
+    anomalies_json: list[dict[str, Any]]
+    summary_id: str
+    created_by: int
+    created_at: datetime

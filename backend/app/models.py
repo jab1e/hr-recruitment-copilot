@@ -93,6 +93,9 @@ class AuditAction:
     ONBOARDING_CREATED = "onboarding_created"
     ONBOARDING_DOC_VERIFIED = "onboarding_doc_verified"
     ONBOARDING_PURGE = "onboarding_purge"
+    SURVEY_ANALYZED = "survey_analyzed"
+    FEEDBACK_ASSISTED = "feedback_assisted"
+    ATTENDANCE_ANALYZED = "attendance_analyzed"
 
 
 class User(Base):
@@ -525,7 +528,66 @@ class OnboardingDocument(Base):
     case: Mapped[OnboardingCase] = relationship(back_populates="documents")
 
 
+class SurveyAnalysis(Base):
+    __tablename__ = "survey_analyses"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    survey_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    total_responses: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    sentiment_breakdown_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    themes_json: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    division_breakdown_json: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    actionable_insights_json: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    summary_id: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    provider_used: Mapped[str] = mapped_column(String(100), nullable=False, default="deterministic")
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+
+class FeedbackReviewDraft(Base):
+    __tablename__ = "feedback_review_drafts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    employee_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    department: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    review_period: Mapped[str] = mapped_column(String(100), nullable=False)
+    mode: Mapped[str] = mapped_column(String(50), nullable=False)
+    raw_notes: Mapped[str] = mapped_column(Text, nullable=False)
+    polished_feedback_id: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    bias_flags_json: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    suggested_okrs_json: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    provider_used: Mapped[str] = mapped_column(String(100), nullable=False, default="mock")
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+
+class AttendanceReport(Base):
+    __tablename__ = "attendance_reports"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    period_label: Mapped[str] = mapped_column(String(100), nullable=False)
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    total_employees: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    total_records: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    anomalies_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    high_risk_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    anomalies_json: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    summary_id: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+
 __all__ = [
+    "AttendanceReport",
     "AuditAction",
     "AuditLog",
     "AvailabilitySlot",
@@ -536,6 +598,7 @@ __all__ = [
     "CVFile",
     "Candidate",
     "CandidateStage",
+    "FeedbackReviewDraft",
     "FollowupMessageLog",
     "HMReview",
     "HRLetter",
@@ -554,6 +617,7 @@ __all__ = [
     "ScheduleInvite",
     "Scorecard",
     "Screening",
+    "SurveyAnalysis",
     "SystemSetting",
     "User",
     "UserRole",
