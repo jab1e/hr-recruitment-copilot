@@ -108,7 +108,7 @@ def get_dashboard_overview(
                 if sc.candidate_id in seen_candidates:
                     continue
                 seen_candidates.add(sc.candidate_id)
-                tier_key = str(sc.tier)
+                tier_key = str(sc.match_tier)
                 if tier_key in match_tiers:
                     match_tiers[tier_key] += 1
 
