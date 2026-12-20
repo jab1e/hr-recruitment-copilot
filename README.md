@@ -1,6 +1,7 @@
 # HR Recruitment & Operations Copilot
 
 [![CI](https://github.com/jab1e/hr-recruitment-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/jab1e/hr-recruitment-copilot/actions/workflows/ci.yml)
+[![Live Preview](https://img.shields.io/badge/Live%20Preview-Vercel-000000?logo=vercel&logoColor=white)](https://dist-mauve-psi-25.vercel.app)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-18%20%2B%20TypeScript-61DAFB?logo=react&logoColor=0B1220)
 ![Playwright](https://img.shields.io/badge/Playwright-5%20E2E%20Tests-2EAD33?logo=playwright&logoColor=white)
