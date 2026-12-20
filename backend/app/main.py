@@ -2,9 +2,12 @@
 
 import asyncio
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings, validate_production_security
 from app.database import SessionLocal, init_db
@@ -88,3 +91,24 @@ app.include_router(settings_router.router, prefix=settings.API_PREFIX)
 def health() -> HealthOut:
     """Liveness probe used by the frontend and docker-compose."""
     return HealthOut(status="ok", app=settings.APP_NAME, version=APP_VERSION)
+
+
+FRONTEND_DIST_DIR = (Path(__file__).resolve().parents[2] / "frontend" / "dist").resolve()
+
+if (FRONTEND_DIST_DIR / "index.html").is_file():
+    if (FRONTEND_DIST_DIR / "assets").is_dir():
+        app.mount(
+            "/assets",
+            StaticFiles(directory=str(FRONTEND_DIST_DIR / "assets")),
+            name="frontend-assets",
+        )
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str):
+        if full_path == "api" or full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        if full_path:
+            candidate = (FRONTEND_DIST_DIR / full_path).resolve()
+            if candidate.is_relative_to(FRONTEND_DIST_DIR) and candidate.is_file():
+                return FileResponse(candidate)
+        return FileResponse(FRONTEND_DIST_DIR / "index.html")

@@ -110,3 +110,18 @@ def test_build_user_manual_pdf_is_single_page(tmp_path: Path) -> None:
         assert "HR Recruitment & Operations Copilot" in text
         assert "HR Admin" in text
         assert "Hiring Manager" in text
+
+
+def test_spa_static_serving_and_api_404_isolation(client) -> None:
+    resp_api = client.get("/api/does-not-exist-endpoint")
+    assert resp_api.status_code == 404
+    assert "application/json" in resp_api.headers.get("content-type", "")
+
+    resp_traversal = client.get("/../.env")
+    assert "APP_SECRET_KEY=" not in resp_traversal.text
+
+    frontend_index = Path(__file__).resolve().parents[2] / "frontend" / "dist" / "index.html"
+    if frontend_index.is_file():
+        resp_root = client.get("/")
+        assert resp_root.status_code == 200
+        assert "text/html" in resp_root.headers.get("content-type", "")

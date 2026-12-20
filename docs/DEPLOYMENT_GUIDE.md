@@ -21,6 +21,24 @@ Akun default (hanya mode dev):
 
 ---
 
+## 1B. Mode Produksi Ringan Tanpa Docker (Laptop / PC Hemat RAM)
+
+Untuk PC atau laptop spesifikasi ringan (tanpa Docker / tanpa Node runtime), FastAPI dapat melayani API sekaligus hasil build `frontend/dist` dalam satu proses (`uvicorn`, sekitar 60 MB RAM):
+
+```powershell
+# 1. Build frontend produksi (cukup sekali atau setiap update)
+cd frontend; npm run build; cd ..
+
+# 2. Generate .env produksi berbasis SQLite & cek preflight
+python scripts/init_production_env.py --output .env --db sqlite --domain 192.168.1.100:8000
+python scripts/preflight_check.py --env-file .env
+
+# 3. Jalankan server produksi ringan
+powershell -ExecutionPolicy Bypass -File .\scripts\start-prod-lite.ps1
+```
+
+---
+
 ## 2. Generate `.env` Produksi & Pre-flight Check
 
 Gunakan skrip otomatis agar secret dibuat acak dengan aman:
