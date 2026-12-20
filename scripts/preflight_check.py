@@ -97,12 +97,12 @@ def run_preflight(env_file: Path, *, check_db: bool = False) -> tuple[int, list[
     if db_url.startswith("postgresql") or db_url.startswith("postgres"):
         parsed = urlparse(db_url)
         url_pw = parsed.password or ""
-        if url_pw in ("hr_copilot_password", "change-me") or pg_password in (
+        if url_pw in ("hr_copilot_password", "change-me") or not pg_password or pg_password in (
             "hr_copilot_password",
             "change-me",
             "change-me-postgres-password",
         ):
-            findings.append(("FAIL", "Password PostgreSQL masih memakai nilai default."))
+            findings.append(("FAIL", "Password PostgreSQL kosong atau masih memakai nilai default."))
         else:
             findings.append(("PASS", "Konfigurasi password PostgreSQL aman."))
 

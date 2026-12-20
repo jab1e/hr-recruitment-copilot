@@ -145,3 +145,32 @@ def test_slot_booking_atomic_claim_blocks_double_booking(db_session: Session) ->
     book_or_reschedule_slot(db_session, inv1, slot.id, actor_id=hr.id)
     with pytest.raises(ValueError, match="sudah dipesan"):
         book_or_reschedule_slot(db_session, inv2, slot.id, actor_id=hr.id)
+
+
+def test_requirements_txt_uses_exact_pins_and_dockerfile_has_no_unpinned_deps() -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    req_lines = [
+        line.strip()
+        for line in (root / "backend" / "requirements.txt").read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+    assert req_lines
+    assert any(line.startswith("psycopg[binary]==") for line in req_lines)
+    for line in req_lines:
+        assert "==" in line, f"Unpinned requirement: {line}"
+        assert ">=" not in line and "~=" not in line, f"Range bound found: {line}"
+
+    dockerfile = (root / "backend" / "Dockerfile").read_text(encoding="utf-8")
+    assert ">=" not in dockerfile
+
+
+def test_docker_compose_requires_postgres_password_without_default() -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    compose = (root / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "${POSTGRES_PASSWORD:?" in compose
+    assert "${POSTGRES_PASSWORD:-" not in compose
+    assert "hr_copilot_password" not in compose

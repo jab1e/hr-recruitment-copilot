@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: hr_copilot
       POSTGRES_USER: hr_copilot
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hr_copilot_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,7 +20,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql+psycopg://hr_copilot:${POSTGRES_PASSWORD:-hr_copilot_password}@postgres:5432/hr_copilot
+      DATABASE_URL: postgresql+psycopg://hr_copilot:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/hr_copilot
       STORAGE_DIR: /app/data/cv_files
     volumes:
       - cv_storage:/app/data/cv_files
