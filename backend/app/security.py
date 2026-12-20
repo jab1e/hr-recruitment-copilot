@@ -63,19 +63,20 @@ def decrypt_pii(ciphertext: str) -> str:
     return _fernet().decrypt(ciphertext.encode("ascii")).decode("utf-8")
 
 
-def create_access_token(subject: str | int) -> str:
+def create_access_token(subject: str | int, token_version: int = 1) -> str:
     """Create a signed HS256 JWT valid for 24 hours."""
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(subject),
+        "tv": int(token_version),
         "iat": now,
         "exp": now + timedelta(hours=settings.JWT_EXPIRE_HOURS),
     }
     return jwt.encode(payload, settings.APP_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 
-def decode_access_token(token: str) -> int:
-    """Decode a JWT and return the user id it identifies."""
+def decode_access_token_claims(token: str) -> tuple[int, int]:
+    """Decode a JWT and return (user_id, token_version)."""
     payload = jwt.decode(
         token, settings.APP_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM]
     )
@@ -83,9 +84,17 @@ def decode_access_token(token: str) -> int:
     if subject is None:
         raise jwt.InvalidTokenError("Token has no subject")
     try:
-        return int(subject)
+        user_id = int(subject)
+        token_version = int(payload.get("tv", 1))
     except (TypeError, ValueError) as exc:
-        raise jwt.InvalidTokenError("Token subject is not a user id") from exc
+        raise jwt.InvalidTokenError("Token subject or version is invalid") from exc
+    return user_id, token_version
+
+
+def decode_access_token(token: str) -> int:
+    """Decode a JWT and return the user id it identifies."""
+    user_id, _ = decode_access_token_claims(token)
+    return user_id
 
 
 _credentials_exception = HTTPException(
@@ -101,12 +110,12 @@ def get_current_user(
 ) -> User:
     """FastAPI dependency resolving the authenticated user from the bearer token."""
     try:
-        user_id = decode_access_token(token)
+        user_id, token_version = decode_access_token_claims(token)
     except jwt.PyJWTError as exc:
         raise _credentials_exception from exc
 
     user = db.get(User, user_id)
-    if user is None or not user.is_active:
+    if user is None or not user.is_active or token_version != (user.token_version or 1):
         raise _credentials_exception
     return user
 

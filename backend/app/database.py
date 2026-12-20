@@ -76,6 +76,9 @@ def _ensure_phase2_columns(db_engine: Engine) -> None:
             "finalized_by": "INTEGER REFERENCES users(id)",
             "finalized_at": timestamp_type,
         },
+        "users": {
+            "token_version": "INTEGER NOT NULL DEFAULT 1",
+        },
     }
 
     with db_engine.begin() as connection:

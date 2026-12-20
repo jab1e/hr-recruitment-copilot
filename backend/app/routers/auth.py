@@ -121,7 +121,7 @@ def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
     _clear_login_failures(key)
-    return TokenResponse(access_token=create_access_token(user.id))
+    return TokenResponse(access_token=create_access_token(user.id, token_version=user.token_version or 1))
 
 
 @router.get("/me", response_model=UserOut)
@@ -177,6 +177,11 @@ def update_user(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found",
         )
+    should_revoke = (
+        payload.password is not None
+        or (payload.role is not None and payload.role != user.role)
+        or (payload.is_active is False)
+    )
     if payload.password is not None:
         user.password_hash = hash_password(payload.password)
     if payload.name is not None:
@@ -185,6 +190,8 @@ def update_user(
         user.role = payload.role
     if payload.is_active is not None:
         user.is_active = payload.is_active
+    if should_revoke:
+        user.token_version = (user.token_version or 1) + 1
     db.commit()
     db.refresh(user)
     return user

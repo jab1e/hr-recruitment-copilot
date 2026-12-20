@@ -314,6 +314,14 @@ def analyze_survey_file(
     return report
 
 
+def _safe_excel_value(value: Any) -> Any:
+    """Neutralize spreadsheet formula injection prefixes on dynamic strings."""
+    if isinstance(value, str) and value:
+        if value[0] in ("=", "+", "@", "\t", "\r") or (value[0] == "-" and len(value) > 1):
+            return "'" + value
+    return value
+
+
 def export_survey_xlsx(report: SurveyAnalysis) -> bytes:
     wb = Workbook()
     header_fill = PatternFill(start_color="1E3A8A", end_color="1E3A8A", fill_type="solid")
@@ -328,18 +336,18 @@ def export_survey_xlsx(report: SurveyAnalysis) -> bytes:
         cell.font = header_font
 
     sentiment = report.sentiment_breakdown_json or {}
-    ws_sum.append(["Judul Survei", report.title])
-    ws_sum.append(["Jenis Survei", report.survey_type])
-    ws_sum.append(["Nama File Asli", report.original_filename])
+    ws_sum.append(["Judul Survei", _safe_excel_value(report.title)])
+    ws_sum.append(["Jenis Survei", _safe_excel_value(report.survey_type)])
+    ws_sum.append(["Nama File Asli", _safe_excel_value(report.original_filename)])
     ws_sum.append(["Total Respons", report.total_responses])
     ws_sum.append(["Sentimen Positif", sentiment.get("positive", 0)])
     ws_sum.append(["Sentimen Netral", sentiment.get("neutral", 0)])
     ws_sum.append(["Sentimen Negatif", sentiment.get("negative", 0)])
-    ws_sum.append(["Ringkasan", report.summary_id])
+    ws_sum.append(["Ringkasan", _safe_excel_value(report.summary_id)])
     ws_sum.append([])
     ws_sum.append(["Rekomendasi Tindak Lanjut", ""])
     for insight in report.actionable_insights_json or []:
-        ws_sum.append(["•", insight])
+        ws_sum.append(["•", _safe_excel_value(insight)])
 
     ws_sum.column_dimensions["A"].width = 28
     ws_sum.column_dimensions["B"].width = 80
@@ -356,10 +364,10 @@ def export_survey_xlsx(report: SurveyAnalysis) -> bytes:
     for t in report.themes_json or []:
         ws_themes.append(
             [
-                t.get("theme", ""),
+                _safe_excel_value(t.get("theme", "")),
                 t.get("count", 0),
-                t.get("sentiment", ""),
-                " | ".join(t.get("sample_quotes", [])),
+                _safe_excel_value(t.get("sentiment", "")),
+                _safe_excel_value(" | ".join(t.get("sample_quotes", []))),
             ]
         )
     ws_themes.column_dimensions["A"].width = 28

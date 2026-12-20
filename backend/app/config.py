@@ -55,14 +55,21 @@ class Settings(BaseSettings):
 
 
 def validate_production_security(settings_obj: "Settings | None" = None) -> None:
-    """Fail fast when production is running with an unsafe secret key."""
+    """Fail fast when non-dev environments run with an unsafe secret key."""
     cfg = settings_obj or settings
     default_key = "dev-secret-change-in-production-min-32-chars!"
-    if cfg.APP_ENV.lower() == "production":
-        if cfg.APP_SECRET_KEY == default_key or len(cfg.APP_SECRET_KEY) < 32:
+    env = cfg.APP_ENV.strip().lower()
+    secret = cfg.APP_SECRET_KEY.strip()
+    if env not in {"development", "dev", "test", "testing"}:
+        if (
+            not secret
+            or secret == default_key
+            or len(secret) < 32
+            or secret.lower().startswith(("dev-secret-", "change-me-"))
+        ):
             raise RuntimeError(
                 "APP_SECRET_KEY tidak aman untuk produksi. "
-                "Set APP_SECRET_KEY acak minimal 32 karakter saat APP_ENV=production."
+                "Set APP_SECRET_KEY acak minimal 32 karakter saat APP_ENV bukan development/test."
             )
     pii_key = cfg.PII_ENCRYPTION_KEY.strip()
     if pii_key:

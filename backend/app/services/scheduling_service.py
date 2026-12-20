@@ -14,7 +14,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -347,7 +347,11 @@ def book_or_reschedule_slot(
     provider: NotificationProvider | None = None,
 ) -> ScheduleInvite:
     """Pesan slot baru atau pindahkan pemesanan undangan ke slot lain."""
-    slot = db.get(AvailabilitySlot, slot_id)
+    slot = db.scalar(
+        select(AvailabilitySlot)
+        .where(AvailabilitySlot.id == slot_id)
+        .with_for_update()
+    )
     if slot is None:
         raise ValueError("Slot interview tidak ditemukan")
     if slot.job_id != invite.job_id:
@@ -356,8 +360,14 @@ def book_or_reschedule_slot(
     previous_slot_id = invite.booked_slot_id
     was_booked = invite.status in BOOKED_STATUSES or previous_slot_id is not None
 
-    if slot.is_booked and previous_slot_id != slot.id:
-        raise ValueError("Slot sudah dipesan kandidat lain")
+    if previous_slot_id != slot.id:
+        claimed = db.execute(
+            update(AvailabilitySlot)
+            .where(AvailabilitySlot.id == slot.id, AvailabilitySlot.is_booked.is_(False))
+            .values(is_booked=True)
+        )
+        if claimed.rowcount != 1:
+            raise ValueError("Slot sudah dipesan kandidat lain")
 
     if previous_slot_id and previous_slot_id != slot.id:
         previous = db.get(AvailabilitySlot, previous_slot_id)

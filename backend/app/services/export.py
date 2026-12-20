@@ -16,6 +16,14 @@ from app.models import Interview, Job, Rubric, Scorecard
 from app.schemas import CandidateDetailOut, CandidateOut, DashboardOverviewOut
 
 
+def _safe_excel_value(value: Any) -> Any:
+    """Neutralize spreadsheet formula injection prefixes on dynamic strings."""
+    if isinstance(value, str) and value:
+        if value[0] in ("=", "+", "@", "\t", "\r") or (value[0] == "-" and len(value) > 1):
+            return "'" + value
+    return value
+
+
 def export_executive_overview_xlsx(overview: DashboardOverviewOut, generated_by: str) -> bytes:
     """Buat laporan eksekutif HR bulanan dalam format Excel (.xlsx)."""
     wb = Workbook()
@@ -25,10 +33,10 @@ def export_executive_overview_xlsx(overview: DashboardOverviewOut, generated_by:
     filters = overview.applied_filters or {}
     ws.append(["Laporan Eksekutif HR & Rekrutmen"])
     ws["A1"].font = Font(bold=True, size=14)
-    ws.append(["Dibuat oleh", generated_by])
-    ws.append(["Filter Departemen", filters.get("department") or "Semua Departemen"])
-    ws.append(["Filter Dari Tanggal", filters.get("date_from") or "-"])
-    ws.append(["Filter Sampai Tanggal", filters.get("date_to") or "-"])
+    ws.append(["Dibuat oleh", _safe_excel_value(generated_by)])
+    ws.append(["Filter Departemen", _safe_excel_value(filters.get("department") or "Semua Departemen")])
+    ws.append(["Filter Dari Tanggal", _safe_excel_value(filters.get("date_from") or "-")])
+    ws.append(["Filter Sampai Tanggal", _safe_excel_value(filters.get("date_to") or "-")])
     ws.append([])
     ws.append(["Metrik", "Nilai"])
     for cell in ws[ws.max_row]:
@@ -230,17 +238,17 @@ def export_interview_guide_pdf(
     styles = getSampleStyleSheet()
     story: list[Any] = []
 
-    story.append(Paragraph(f"Panduan Interview: {job.title}", styles["Title"]))
+    story.append(Paragraph(f"Panduan Interview: {html.escape(str(job.title))}", styles["Title"]))
     story.append(Spacer(1, 8))
 
     identity = candidate.anon_code
     if not blind and candidate.pii and candidate.pii.name:
         identity = f"{candidate.pii.name} ({candidate.anon_code})"
-    story.append(Paragraph(f"<b>Kandidat:</b> {identity}", styles["Normal"]))
+    story.append(Paragraph(f"<b>Kandidat:</b> {html.escape(str(identity))}", styles["Normal"]))
     story.append(
         Paragraph(
             f"<b>Skor Rubrik:</b> {candidate.weighted_score or 0}% "
-            f"({candidate.match_tier or '-'})",
+            f"({html.escape(str(candidate.match_tier or '-'))})",
             styles["Normal"],
         )
     )
@@ -248,7 +256,7 @@ def export_interview_guide_pdf(
 
     if candidate.gap_summary_id:
         story.append(Paragraph("<b>Ringkasan Evaluasi CV</b>", styles["Heading2"]))
-        story.append(Paragraph(candidate.gap_summary_id, styles["Normal"]))
+        story.append(Paragraph(html.escape(str(candidate.gap_summary_id)), styles["Normal"]))
         story.append(Spacer(1, 10))
 
     if candidate.screening and candidate.screening.suggested_questions_json:
@@ -262,7 +270,7 @@ def export_interview_guide_pdf(
             candidate.screening.suggested_questions_json,
             start=1,
         ):
-            story.append(Paragraph(f"{index}. {question}", styles["Normal"]))
+            story.append(Paragraph(f"{index}. {html.escape(str(question))}", styles["Normal"]))
         story.append(Spacer(1, 10))
 
     if rubric and rubric.interview_questions_json:
@@ -275,7 +283,7 @@ def export_interview_guide_pdf(
                 if isinstance(item, dict)
                 else str(item)
             )
-            story.append(Paragraph(f"{index}. {question}", styles["Normal"]))
+            story.append(Paragraph(f"{index}. {html.escape(str(question))}", styles["Normal"]))
 
     document.build(story)
     return buffer.getvalue()
