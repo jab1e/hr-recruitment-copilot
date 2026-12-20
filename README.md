@@ -41,7 +41,7 @@ cd frontend
 npm install
 npm run dev
 ```
-Buka `http://127.0.0.1:5173` di browser. Panduan lengkap deploy server kantor tersedia di [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md). GitHub Actions CI (`.github/workflows/ci.yml`) otomatis menjalankan `pytest` dan `tsc --noEmit && npm run build` setiap push ke `main`.
+Buka `http://127.0.0.1:5173` di browser. Panduan lengkap deploy server kantor tersedia di [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md). Panduan pengguna 1 halaman untuk tim HR & Hiring Manager tersedia di [docs/USER_MANUAL.md](docs/USER_MANUAL.md) dan [docs/USER_MANUAL_HR_COPILOT.pdf](docs/USER_MANUAL_HR_COPILOT.pdf). GitHub Actions CI (`.github/workflows/ci.yml`) otomatis menjalankan `pytest`, `tsc --noEmit && npm run build`, dan Playwright E2E (`cd frontend && npm run test:e2e`) setiap push ke `main`.
 
 ## Menjalankan di Server Kantor (Docker Compose)
 

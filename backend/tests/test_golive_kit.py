@@ -95,3 +95,18 @@ def test_backup_normalize_postgres_url_and_keep_last(tmp_path: Path) -> None:
         "hr-copilot-backup-20261203-000000.zip",
         "hr-copilot-backup-20261204-000000.zip",
     ]
+
+
+def test_build_user_manual_pdf_is_single_page(tmp_path: Path) -> None:
+    import fitz
+
+    mod = _load_script("build_user_manual_pdf.py")
+    pdf_path = tmp_path / "manual.pdf"
+    mod.build_user_manual_pdf(pdf_path)
+    assert pdf_path.exists()
+    with fitz.open(pdf_path) as doc:
+        assert len(doc) == 1
+        text = doc[0].get_text("text")
+        assert "HR Recruitment & Operations Copilot" in text
+        assert "HR Admin" in text
+        assert "Hiring Manager" in text
