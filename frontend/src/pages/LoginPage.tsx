@@ -5,6 +5,7 @@ import { useAuth } from "../hooks/useAuth";
 export function LoginPage() {
   const { login } = useAuth();
   const isDev = import.meta.env.DEV;
+  const showDemo = isDev || import.meta.env.VITE_DEMO_MODE === "true";
   const [email, setEmail] = useState(isDev ? "hr@kantor.local" : "");
   const [password, setPassword] = useState(isDev ? "hradmin123" : "");
   const [error, setError] = useState<string | null>(null);
@@ -69,11 +70,33 @@ export function LoginPage() {
           </button>
         </form>
 
-        {isDev && (
-          <div className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-            <p className="font-semibold text-slate-700 dark:text-slate-200">Akun Default (Dev):</p>
+        {showDemo && (
+          <div className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs text-slate-600 dark:text-slate-300 space-y-2">
+            <p className="font-semibold text-slate-700 dark:text-slate-200">Akun Demo:</p>
             <p>HR Admin: <code>hr@kantor.local</code> / <code>hradmin123</code></p>
             <p>Hiring Manager: <code>hm@kantor.local</code> / <code>hm123456</code></p>
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail("hr@kantor.local");
+                  setPassword("hradmin123");
+                }}
+                className="flex-1 py-1 px-2 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium"
+              >
+                Isi HR Admin
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail("hm@kantor.local");
+                  setPassword("hm123456");
+                }}
+                className="flex-1 py-1 px-2 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium"
+              >
+                Isi Hiring Manager
+              </button>
+            </div>
           </div>
         )}
       </div>
