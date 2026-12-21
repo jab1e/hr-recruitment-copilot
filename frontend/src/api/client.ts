@@ -1,4 +1,12 @@
+import { handleDemoApi, handleDemoDownload } from "./demoMock";
+
 const TOKEN_KEY = "hr_copilot_token";
+const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
+let demoFallbackActive = false;
+
+export function isDemoFallbackActive(): boolean {
+  return demoFallbackActive;
+}
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -22,7 +30,23 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     headers.set("Content-Type", "application/json");
   }
 
-  const resp = await fetch(`/api${path}`, { ...init, headers });
+  let resp: Response;
+  try {
+    resp = await fetch(`/api${path}`, { ...init, headers });
+  } catch (err) {
+    if (IS_DEMO_MODE) {
+      demoFallbackActive = true;
+      return handleDemoApi<T>(path, init, token);
+    }
+    throw err;
+  }
+
+  const contentType = resp.headers.get("content-type") || "";
+  if (IS_DEMO_MODE && (contentType.includes("text/html") || (!resp.ok && [404, 405, 502, 503].includes(resp.status) && !contentType.includes("application/json")))) {
+    demoFallbackActive = true;
+    return handleDemoApi<T>(path, init, token);
+  }
+
   if (!resp.ok) {
     let msg = `HTTP ${resp.status}`;
     try {
@@ -62,7 +86,23 @@ export async function downloadBlob(path: string, filename: string): Promise<void
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }
-  const resp = await fetch(`/api${path}`, { headers });
+  let resp: Response;
+  try {
+    resp = await fetch(`/api${path}`, { headers });
+  } catch (err) {
+    if (IS_DEMO_MODE) {
+      demoFallbackActive = true;
+      handleDemoDownload(path, filename);
+      return;
+    }
+    throw err;
+  }
+  const contentType = resp.headers.get("content-type") || "";
+  if (IS_DEMO_MODE && (contentType.includes("text/html") || !resp.ok)) {
+    demoFallbackActive = true;
+    handleDemoDownload(path, filename);
+    return;
+  }
   if (!resp.ok) {
     throw new Error(`Gagal mengunduh file (HTTP ${resp.status})`);
   }

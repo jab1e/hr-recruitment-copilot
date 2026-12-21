@@ -17,6 +17,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { isDemoFallbackActive } from "../api/client";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
 
@@ -138,6 +139,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
         )}
       </header>
+      {isDemoFallbackActive() && (
+        <div className="bg-indigo-50 dark:bg-indigo-950/60 border-b border-indigo-200 dark:border-indigo-800 px-4 py-2 text-xs text-indigo-800 dark:text-indigo-200 text-center">
+          Mode Demo Portofolio aktif (data simulasi interaktif tanpa backend) - coba navigasi, filter, Blind Mode, dan Dark Mode.
+        </div>
+      )}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">{children}</main>
     </div>
   );
