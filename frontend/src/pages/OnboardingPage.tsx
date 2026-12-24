@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CheckCircle2, Copy, Plus, UserCheck, XCircle } from "lucide-react";
 import { apiFetch } from "../api/client";
@@ -11,7 +11,7 @@ const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
 };
 
 const DOC_STATUS_BADGE: Record<string, { label: string; cls: string }> = {
-  missing: { label: "Belum Diunggah", cls: "bg-slate-100 text-slate-600" },
+  missing: { label: "Belum Diunggah", cls: "bg-stone-100 text-stone-600" },
   uploaded: { label: "Diunggah", cls: "bg-blue-50 text-blue-700" },
   verified: { label: "Terverifikasi", cls: "bg-emerald-50 text-emerald-700" },
   needs_reupload: { label: "Perlu Unggah Ulang", cls: "bg-red-50 text-red-700" },
@@ -158,11 +158,11 @@ export function OnboardingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-          <UserCheck className="w-6 h-6 text-indigo-600" />
+        <h1 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
+          <UserCheck className="w-6 h-6 text-brand-600" />
           Onboarding Karyawan Baru
         </h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-stone-600 mt-1">
           Kelola daftar periksa dokumen wajib (KTP, NPWP, Ijazah, Rekening, BPJS) dan milestone Hari 1 / 7 / 30.
         </p>
       </div>
@@ -178,71 +178,71 @@ export function OnboardingPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="space-y-4 lg:col-span-1">
-          <form onSubmit={handleCreate} className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-            <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-              <Plus className="w-4 h-4 text-indigo-600" />
+          <form onSubmit={handleCreate} className="surface-card p-4 space-y-3">
+            <h2 className="text-sm font-semibold text-stone-900 flex items-center gap-1.5">
+              <Plus className="w-4 h-4 text-brand-600" />
               Mulai Onboarding Baru
             </h2>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">ID Kandidat (Opsional)</label>
+              <label className="block text-xs font-medium text-stone-700 mb-1">ID Kandidat (Opsional)</label>
               <input
                 type="number"
                 value={candidateId}
                 onChange={(e) => setCandidateId(e.target.value)}
                 placeholder="Contoh: 12"
-                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Nama Karyawan</label>
+              <label className="block text-xs font-medium text-stone-700 mb-1">Nama Karyawan</label>
               <input
                 type="text"
                 value={employeeName}
                 onChange={(e) => setEmployeeName(e.target.value)}
                 required={!candidateId.trim()}
                 placeholder="Nama lengkap"
-                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Jabatan</label>
+              <label className="block text-xs font-medium text-stone-700 mb-1">Jabatan</label>
               <input
                 type="text"
                 value={positionTitle}
                 onChange={(e) => setPositionTitle(e.target.value)}
                 required={!candidateId.trim()}
                 placeholder="Contoh: Product Designer"
-                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Tanggal Mulai</label>
+              <label className="block text-xs font-medium text-stone-700 mb-1">Tanggal Mulai</label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
               />
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2 px-3 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 disabled:opacity-50"
+              className="w-full py-2 px-3 rounded-lg btn-primary text-xs disabled:opacity-50"
             >
               {submitting ? "Membuat..." : "Buat Kasus Onboarding"}
             </button>
           </form>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
-            <h2 className="text-sm font-semibold text-slate-900">Daftar Kasus ({cases.length})</h2>
+          <div className="surface-card p-4 space-y-2">
+            <h2 className="text-sm font-semibold text-stone-900">Daftar Kasus ({cases.length})</h2>
             {loading ? (
-              <p className="text-xs text-slate-500 py-4 text-center">Memuat...</p>
+              <p className="text-xs text-stone-500 py-4 text-center">Memuat...</p>
             ) : cases.length === 0 ? (
-              <p className="text-xs text-slate-500 py-4 text-center">Belum ada kasus onboarding.</p>
+              <p className="text-xs text-stone-500 py-4 text-center">Belum ada kasus onboarding.</p>
             ) : (
               <div className="space-y-2">
                 {cases.map((c) => {
-                  const badge = STATUS_BADGE[c.status] || { label: c.status, cls: "bg-slate-100 text-slate-700" };
+                  const badge = STATUS_BADGE[c.status] || { label: c.status, cls: "bg-stone-100 text-stone-700" };
                   return (
                     <button
                       key={c.id}
@@ -250,17 +250,17 @@ export function OnboardingPage() {
                       onClick={() => setSelectedCase(c)}
                       className={`w-full text-left p-3 rounded-lg border transition ${
                         selectedCase?.id === c.id
-                          ? "border-indigo-500 bg-indigo-50/50"
-                          : "border-slate-200 hover:bg-slate-50"
+                          ? "border-brand-500 bg-brand-50/50"
+                          : "border-stone-200 hover:bg-stone-50"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-slate-900 truncate">{c.employee_name}</span>
+                        <span className="text-xs font-semibold text-stone-900 truncate">{c.employee_name}</span>
                         <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${badge.cls}`}>
                           {badge.label}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 mt-0.5 truncate">{c.position_title}</p>
+                      <p className="text-[11px] text-stone-500 mt-0.5 truncate">{c.position_title}</p>
                     </button>
                   );
                 })}
@@ -269,17 +269,17 @@ export function OnboardingPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 lg:col-span-2">
+        <div className="surface-card p-5 lg:col-span-2">
           {!selectedCase ? (
-            <p className="text-sm text-slate-500 py-12 text-center">
+            <p className="text-sm text-stone-500 py-12 text-center">
               Pilih kasus onboarding di sebelah kiri untuk melihat detail dokumen dan milestone.
             </p>
           ) : (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-200">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">{selectedCase.employee_name}</h2>
-                  <p className="text-xs text-slate-600">
+                  <h2 className="text-lg font-bold text-stone-900">{selectedCase.employee_name}</h2>
+                  <p className="text-xs text-stone-600">
                     {selectedCase.position_title}
                     {selectedCase.start_date ? ` • Mulai: ${selectedCase.start_date}` : ""}
                   </p>
@@ -296,7 +296,7 @@ export function OnboardingPage() {
                   <button
                     type="button"
                     onClick={() => copyPortalLink(selectedCase.portal_token)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-medium hover:bg-indigo-100"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand-200 bg-brand-50 text-brand-700 text-xs font-medium hover:bg-brand-100"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     Salin Link Portal Kandidat
@@ -305,27 +305,27 @@ export function OnboardingPage() {
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 mb-3">Verifikasi Dokumen Wajib</h3>
-                <div className="divide-y divide-slate-200 border border-slate-200 rounded-lg">
+                <h3 className="text-sm font-semibold text-stone-900 mb-3">Verifikasi Dokumen Wajib</h3>
+                <div className="divide-y divide-stone-200 border border-stone-200 rounded-lg">
                   {selectedCase.documents.map((doc) => {
                     const docBadge = DOC_STATUS_BADGE[doc.status] || {
                       label: doc.status,
-                      cls: "bg-slate-100 text-slate-600",
+                      cls: "bg-stone-100 text-stone-600",
                     };
                     return (
                       <div key={doc.id} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-slate-900">{doc.label}</span>
+                            <span className="text-sm font-medium text-stone-900">{doc.label}</span>
                             <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${docBadge.cls}`}>
                               {docBadge.label}
                             </span>
                           </div>
                           {doc.original_filename && (
-                            <p className="text-xs text-slate-500 mt-0.5">File: {doc.original_filename}</p>
+                            <p className="text-xs text-stone-500 mt-0.5">File: {doc.original_filename}</p>
                           )}
                           {doc.auto_check_notes && (
-                            <p className="text-xs text-slate-600 mt-0.5">{doc.auto_check_notes}</p>
+                            <p className="text-xs text-stone-600 mt-0.5">{doc.auto_check_notes}</p>
                           )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
@@ -353,20 +353,20 @@ export function OnboardingPage() {
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 mb-3">Milestone Onboarding</h3>
+                <h3 className="text-sm font-semibold text-stone-900 mb-3">Milestone Onboarding</h3>
                 <div className="space-y-2">
                   {selectedCase.milestones_json.map((m, idx) => (
                     <label
                       key={idx}
-                      className="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer"
+                      className="flex items-center gap-3 p-3 rounded-lg border border-stone-200 hover:bg-stone-50 cursor-pointer"
                     >
                       <input
                         type="checkbox"
                         checked={m.completed}
                         onChange={() => handleToggleMilestone(selectedCase, idx)}
-                        className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        className="h-4 w-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500"
                       />
-                      <span className={`text-sm ${m.completed ? "line-through text-slate-400" : "text-slate-800"}`}>
+                      <span className={`text-sm ${m.completed ? "line-through text-stone-400" : "text-stone-800"}`}>
                         {m.label}
                       </span>
                     </label>

@@ -60,11 +60,11 @@ export function EmployeesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <Users className="w-6 h-6 text-indigo-600" />
+          <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2 tracking-tight">
+            <Users className="w-6 h-6 text-brand-600 dark:text-brand-400" />
             Direktori Karyawan Aktif
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-stone-500 dark:text-stone-400">
             Pantau status kerja, masa probation, kontrak PKWT, dan alert otomatis H-30 / H-7.
           </p>
         </div>
@@ -72,14 +72,14 @@ export function EmployeesPage() {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={runReminders}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-indigo-200 text-indigo-700 text-sm font-medium hover:bg-indigo-50"
+              className="btn-secondary inline-flex items-center gap-1.5 text-sm"
             >
               <Bell className="w-4 h-4" />
               Jalankan Reminder H-30/H-7
             </button>
             <button
               onClick={() => setShowAdd(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+              className="btn-primary inline-flex items-center gap-1.5 text-sm"
             >
               <Plus className="w-4 h-4" />
               Tambah Karyawan
@@ -89,54 +89,56 @@ export function EmployeesPage() {
       </div>
 
       {statusMsg && (
-        <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm text-indigo-800">
+        <div className="rounded-lg border border-brand-200 dark:border-brand-800 bg-brand-50 dark:bg-brand-950/60 px-4 py-2.5 text-sm text-brand-800 dark:text-brand-200">
           {statusMsg}
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-xs text-slate-600 uppercase">
+      <div className="surface-card overflow-x-auto">
+        <table className="w-full text-sm tabular-nums">
+          <thead className="bg-stone-50 dark:bg-stone-800/60 text-xs text-stone-600 dark:text-stone-400 uppercase tracking-wide border-b border-stone-200 dark:border-stone-800">
             <tr>
-              <th className="px-4 py-3 text-left">Kode</th>
-              <th className="px-4 py-3 text-left">Nama</th>
-              <th className="px-4 py-3 text-left">Jabatan / Dept</th>
-              <th className="px-4 py-3 text-left">Tipe</th>
-              <th className="px-4 py-3 text-left">Akhir Kontrak / Probation</th>
-              <th className="px-4 py-3 text-left">Alert</th>
+              <th className="px-4 py-3 text-left font-medium">Kode</th>
+              <th className="px-4 py-3 text-left font-medium">Nama</th>
+              <th className="px-4 py-3 text-left font-medium">Jabatan / Dept</th>
+              <th className="px-4 py-3 text-left font-medium">Tipe</th>
+              <th className="px-4 py-3 text-left font-medium">Akhir Kontrak / Probation</th>
+              <th className="px-4 py-3 text-left font-medium">Alert</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-stone-200 dark:divide-stone-800">
             {employees.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={6} className="px-4 py-8 text-center text-stone-500 dark:text-stone-400">
                   Belum ada data karyawan aktif.
                 </td>
               </tr>
             ) : (
               employees.map((emp) => (
-                <tr key={emp.id}>
-                  <td className="px-4 py-3 font-mono text-xs">{emp.employee_code}</td>
-                  <td className="px-4 py-3 font-medium text-slate-900">{emp.full_name}</td>
-                  <td className="px-4 py-3 text-slate-600">
+                <tr key={emp.id} className="hover:bg-stone-50 dark:hover:bg-stone-800/40 transition-colors">
+                  <td className="px-4 py-3 font-mono text-xs text-stone-600 dark:text-stone-400">{emp.employee_code}</td>
+                  <td className="px-4 py-3 font-medium text-stone-900 dark:text-stone-100">{emp.full_name}</td>
+                  <td className="px-4 py-3 text-stone-600 dark:text-stone-400">
                     {emp.position_title}
-                    {emp.department ? ` • ${emp.department}` : ""}
+                    {emp.department ? ` / ${emp.department}` : ""}
                   </td>
-                  <td className="px-4 py-3 uppercase text-xs font-medium">{emp.employment_type}</td>
-                  <td className="px-4 py-3 text-xs text-slate-600">
+                  <td className="px-4 py-3 uppercase text-xs font-mono font-medium text-stone-700 dark:text-stone-300">
+                    {emp.employment_type}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-xs text-stone-600 dark:text-stone-400">
                     {emp.contract_end_date || emp.probation_end_date || "-"}
                   </td>
                   <td className="px-4 py-3">
                     {emp.alert_level === "h7" ? (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-800">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300">
                         H-7 Mendesak
                       </span>
                     ) : emp.alert_level === "h30" ? (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
                         H-30 Segera
                       </span>
                     ) : (
-                      <span className="text-xs text-slate-400">Aman</span>
+                      <span className="text-xs text-stone-400 dark:text-stone-500">Aman</span>
                     )}
                   </td>
                 </tr>
@@ -147,15 +149,15 @@ export function EmployeesPage() {
       </div>
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4">
-          <form onSubmit={handleAdd} className="w-full max-w-lg bg-white rounded-xl p-6 space-y-3 shadow-xl">
-            <h2 className="text-lg font-semibold text-slate-900">Tambah Karyawan Aktif</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 px-4">
+          <form onSubmit={handleAdd} className="w-full max-w-lg surface-card p-6 space-y-3 shadow-xl">
+            <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">Tambah Karyawan Aktif</h2>
             <input
               required
               placeholder="Nama Lengkap"
               value={form.full_name}
               onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -163,20 +165,20 @@ export function EmployeesPage() {
                 placeholder="Jabatan"
                 value={form.position_title}
                 onChange={(e) => setForm({ ...form, position_title: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
               <input
                 placeholder="Departemen"
                 value={form.department}
                 onChange={(e) => setForm({ ...form, department: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <select
                 value={form.employment_type}
                 onChange={(e) => setForm({ ...form, employment_type: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                className="w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
               >
                 <option value="pkwt">PKWT</option>
                 <option value="pkwtt">PKWTT</option>
@@ -188,26 +190,26 @@ export function EmployeesPage() {
                 required
                 value={form.start_date}
                 onChange={(e) => setForm({ ...form, start_date: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <label className="text-xs text-slate-600">
+              <label className="text-xs text-stone-600 dark:text-stone-400">
                 Akhir Kontrak
                 <input
                   type="date"
                   value={form.contract_end_date}
                   onChange={(e) => setForm({ ...form, contract_end_date: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </label>
-              <label className="text-xs text-slate-600">
+              <label className="text-xs text-stone-600 dark:text-stone-400">
                 Akhir Probation
                 <input
                   type="date"
                   value={form.probation_end_date}
                   onChange={(e) => setForm({ ...form, probation_end_date: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </label>
             </div>
@@ -215,13 +217,13 @@ export function EmployeesPage() {
               <button
                 type="button"
                 onClick={() => setShowAdd(false)}
-                className="px-4 py-2 rounded-lg border border-slate-300 text-sm"
+                className="btn-secondary text-sm"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+                className="btn-primary text-sm"
               >
                 Simpan
               </button>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
   BarChart3,
@@ -264,11 +264,11 @@ export function PeopleAnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <BarChart3 className="w-6 h-6 text-indigo-600" />
+          <h1 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
+            <BarChart3 className="w-6 h-6 text-brand-600" />
             People Analytics &amp; Performa
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-stone-600 mt-1">
             Analisis sentimen survei karyawan, asisten feedback SBI &amp; OKR bebas bias, serta deteksi anomali absensi dan burnout.
           </p>
         </div>
@@ -288,15 +288,15 @@ export function PeopleAnalyticsPage() {
       )}
 
       {/* Tabs */}
-      <div className="border-b border-slate-200 flex gap-2 overflow-x-auto">
+      <div className="border-b border-stone-200 flex gap-2 overflow-x-auto">
         {isHrAdmin && (
           <button
             type="button"
             onClick={() => setActiveTab("surveys")}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap flex items-center gap-2 ${
               activeTab === "surveys"
-                ? "border-indigo-600 text-indigo-700"
-                : "border-transparent text-slate-600 hover:text-slate-900"
+                ? "border-brand-600 text-brand-700"
+                : "border-transparent text-stone-600 hover:text-stone-900"
             }`}
           >
             <MessageSquareQuote className="w-4 h-4" />
@@ -308,8 +308,8 @@ export function PeopleAnalyticsPage() {
           onClick={() => setActiveTab("feedback")}
           className={`px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap flex items-center gap-2 ${
             activeTab === "feedback"
-              ? "border-indigo-600 text-indigo-700"
-              : "border-transparent text-slate-600 hover:text-slate-900"
+              ? "border-brand-600 text-brand-700"
+              : "border-transparent text-stone-600 hover:text-stone-900"
           }`}
         >
           <Sparkles className="w-4 h-4" />
@@ -321,8 +321,8 @@ export function PeopleAnalyticsPage() {
             onClick={() => setActiveTab("attendance")}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap flex items-center gap-2 ${
               activeTab === "attendance"
-                ? "border-indigo-600 text-indigo-700"
-                : "border-transparent text-slate-600 hover:text-slate-900"
+                ? "border-brand-600 text-brand-700"
+                : "border-transparent text-stone-600 hover:text-stone-900"
             }`}
           >
             <Clock className="w-4 h-4" />
@@ -337,35 +337,35 @@ export function PeopleAnalyticsPage() {
           <div className="space-y-4">
             <form
               onSubmit={handleAnalyzeSurvey}
-              className="bg-white border border-slate-200 rounded-xl p-4 space-y-4 shadow-sm"
+              className="surface-card p-4 space-y-4 shadow-sm"
             >
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-semibold text-slate-900">Unggah Survei</h2>
+                <h2 className="font-semibold text-stone-900">Unggah Survei</h2>
                 <button
                   type="button"
                   onClick={() => triggerCsvDownload("contoh-survei-karyawan.csv", SAMPLE_SURVEY_CSV)}
-                  className="text-xs inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50"
+                  className="text-xs inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-stone-200 text-stone-700 hover:bg-stone-50"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Unduh Contoh CSV
                 </button>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Judul Analisis</label>
+                <label className="block text-xs font-medium text-stone-700 mb-1">Judul Analisis</label>
                 <input
                   type="text"
                   value={surveyTitle}
                   onChange={(e) => setSurveyTitle(e.target.value)}
                   placeholder="Contoh: Survei Engagement Q1 2026"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Jenis Survei</label>
+                <label className="block text-xs font-medium text-stone-700 mb-1">Jenis Survei</label>
                 <select
                   value={surveyType}
                   onChange={(e) => setSurveyType(e.target.value as SurveyType)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 >
                   <option value="engagement">Engagement</option>
                   <option value="exit_interview">Exit Interview</option>
@@ -373,28 +373,28 @@ export function PeopleAnalyticsPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">File CSV / XLSX</label>
+                <label className="block text-xs font-medium text-stone-700 mb-1">File CSV / XLSX</label>
                 <input
                   type="file"
                   accept=".csv,.xlsx"
                   onChange={(e) => setSurveyFile(e.target.files?.[0] ?? null)}
-                  className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-medium hover:file:bg-indigo-100"
+                  className="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-brand-50 file:text-brand-700 file:font-medium hover:file:bg-brand-100"
                 />
               </div>
               <button
                 type="submit"
                 disabled={analyzingSurvey}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="w-full inline-flex items-center justify-center gap-2 btn-primary text-sm disabled:opacity-60"
               >
                 <Upload className="w-4 h-4" />
                 {analyzingSurvey ? "Menganalisis..." : "Analisis Survei"}
               </button>
             </form>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <h3 className="font-semibold text-slate-900 text-sm mb-3">Riwayat Laporan Survei</h3>
+            <div className="surface-card p-4 shadow-sm">
+              <h3 className="font-semibold text-stone-900 text-sm mb-3">Riwayat Laporan Survei</h3>
               {surveys.length === 0 ? (
-                <p className="text-xs text-slate-500">Belum ada laporan survei.</p>
+                <p className="text-xs text-stone-500">Belum ada laporan survei.</p>
               ) : (
                 <div className="space-y-2 max-h-80 overflow-y-auto">
                   {surveys.map((s) => (
@@ -404,12 +404,12 @@ export function PeopleAnalyticsPage() {
                       onClick={() => setSelectedSurvey(s)}
                       className={`w-full text-left p-3 rounded-lg border text-sm transition ${
                         selectedSurvey?.id === s.id
-                          ? "border-indigo-500 bg-indigo-50"
-                          : "border-slate-200 hover:bg-slate-50"
+                          ? "border-brand-500 bg-brand-50"
+                          : "border-stone-200 hover:bg-stone-50"
                       }`}
                     >
-                      <div className="font-medium text-slate-900">{s.title}</div>
-                      <div className="text-xs text-slate-500 mt-0.5 flex items-center justify-between">
+                      <div className="font-medium text-stone-900">{s.title}</div>
+                      <div className="text-xs text-stone-500 mt-0.5 flex items-center justify-between">
                         <span>{s.survey_type}</span>
                         <span>{s.total_responses} respons</span>
                       </div>
@@ -422,16 +422,16 @@ export function PeopleAnalyticsPage() {
 
           <div className="lg:col-span-2 space-y-4">
             {!selectedSurvey ? (
-              <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
+              <div className="surface-card p-8 text-center text-sm text-stone-500">
                 Unggah file survei CSV/XLSX atau pilih laporan dari riwayat untuk melihat ringkasan sentimen dan tema.
               </div>
             ) : (
               <>
-                <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+                <div className="surface-card p-5 shadow-sm space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                     <div>
-                      <h2 className="text-lg font-semibold text-slate-900">{selectedSurvey.title}</h2>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <h2 className="text-lg font-semibold text-stone-900">{selectedSurvey.title}</h2>
+                      <p className="text-xs text-stone-500 mt-0.5">
                         File: {selectedSurvey.original_filename} &bull; {selectedSurvey.total_responses} respons &bull; Provider: {selectedSurvey.provider_used}
                       </p>
                     </div>
@@ -445,13 +445,13 @@ export function PeopleAnalyticsPage() {
                     </button>
                   </div>
 
-                  <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                  <p className="text-sm text-stone-700 bg-stone-50 p-3 rounded-lg border border-stone-100">
                     {selectedSurvey.summary_id}
                   </p>
 
                   {/* Sentiment Bars */}
                   <div className="space-y-2.5">
-                    <h3 className="text-sm font-semibold text-slate-900">Distribusi Sentimen</h3>
+                    <h3 className="text-sm font-semibold text-stone-900">Distribusi Sentimen</h3>
                     {(
                       [
                         {
@@ -462,7 +462,7 @@ export function PeopleAnalyticsPage() {
                         {
                           label: "Netral",
                           value: selectedSurvey.sentiment_breakdown_json.neutral,
-                          color: "bg-slate-400",
+                          color: "bg-stone-400",
                         },
                         {
                           label: "Negatif",
@@ -474,13 +474,13 @@ export function PeopleAnalyticsPage() {
                       const pct = Math.round((item.value / surveySentimentTotal) * 100);
                       return (
                         <div key={item.label} className="space-y-1">
-                          <div className="flex justify-between text-xs text-slate-700">
+                          <div className="flex justify-between text-xs text-stone-700">
                             <span>{item.label}</span>
                             <span>
                               {item.value} ({pct}%)
                             </span>
                           </div>
-                          <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                          <div className="h-2.5 rounded-full bg-stone-100 overflow-hidden">
                             <div className={`h-full ${item.color}`} style={{ width: `${pct}%` }} />
                           </div>
                         </div>
@@ -492,16 +492,16 @@ export function PeopleAnalyticsPage() {
                 {/* Theme Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {selectedSurvey.themes_json.map((theme) => (
-                    <div key={theme.theme} className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2">
+                    <div key={theme.theme} className="surface-card p-4 shadow-sm space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className="font-semibold text-sm text-slate-900">{theme.theme}</h4>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">
+                        <h4 className="font-semibold text-sm text-stone-900">{theme.theme}</h4>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 font-medium">
                           {theme.count} sebutan
                         </span>
                       </div>
-                      <div className="text-xs text-slate-500 capitalize">Sentimen dominan: {theme.sentiment}</div>
+                      <div className="text-xs text-stone-500 capitalize">Sentimen dominan: {theme.sentiment}</div>
                       {theme.sample_quotes.length > 0 && (
-                        <ul className="space-y-1 text-xs text-slate-600 list-disc list-inside">
+                        <ul className="space-y-1 text-xs text-stone-600 list-disc list-inside">
                           {theme.sample_quotes.slice(0, 3).map((q, idx) => (
                             <li key={idx}>&ldquo;{q}&rdquo;</li>
                           ))}
@@ -513,9 +513,9 @@ export function PeopleAnalyticsPage() {
 
                 {/* Actionable Insights */}
                 {selectedSurvey.actionable_insights_json.length > 0 && (
-                  <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2">
-                    <h3 className="text-sm font-semibold text-slate-900">Rekomendasi Tindak Lanjut</h3>
-                    <ul className="list-disc list-inside text-sm text-slate-700 space-y-1">
+                  <div className="surface-card p-4 shadow-sm space-y-2">
+                    <h3 className="text-sm font-semibold text-stone-900">Rekomendasi Tindak Lanjut</h3>
+                    <ul className="list-disc list-inside text-sm text-stone-700 space-y-1">
                       {selectedSurvey.actionable_insights_json.map((insight, idx) => (
                         <li key={idx}>{insight}</li>
                       ))}
@@ -524,13 +524,13 @@ export function PeopleAnalyticsPage() {
                 )}
 
                 {/* Division Table */}
-                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                  <div className="px-4 py-3 border-b border-slate-200">
-                    <h3 className="text-sm font-semibold text-slate-900">Ringkasan per Divisi</h3>
+                <div className="surface-card overflow-hidden shadow-sm">
+                  <div className="px-4 py-3 border-b border-stone-200">
+                    <h3 className="text-sm font-semibold text-stone-900">Ringkasan per Divisi</h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
-                      <thead className="bg-slate-50 text-slate-600 text-xs">
+                      <thead className="bg-stone-50 text-stone-600 text-xs">
                         <tr>
                           <th className="text-left px-4 py-2 font-medium">Divisi</th>
                           <th className="text-right px-4 py-2 font-medium">Jumlah Respons</th>
@@ -538,12 +538,12 @@ export function PeopleAnalyticsPage() {
                           <th className="text-right px-4 py-2 font-medium">Respons Negatif</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-stone-100">
                         {selectedSurvey.division_breakdown_json.map((div) => (
                           <tr key={div.division}>
-                            <td className="px-4 py-2.5 font-medium text-slate-900">{div.division}</td>
-                            <td className="px-4 py-2.5 text-right text-slate-700">{div.count}</td>
-                            <td className="px-4 py-2.5 text-right text-slate-700">
+                            <td className="px-4 py-2.5 font-medium text-stone-900">{div.division}</td>
+                            <td className="px-4 py-2.5 text-right text-stone-700">{div.count}</td>
+                            <td className="px-4 py-2.5 text-right text-stone-700">
                               {div.avg_score !== null ? div.avg_score.toFixed(2) : "-"}
                             </td>
                             <td className="px-4 py-2.5 text-right text-rose-600 font-medium">{div.negative_count}</td>
@@ -565,76 +565,76 @@ export function PeopleAnalyticsPage() {
           <div className="space-y-4">
             <form
               onSubmit={handleGenerateFeedback}
-              className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-sm"
+              className="surface-card p-4 space-y-3 shadow-sm"
             >
-              <h2 className="font-semibold text-slate-900">Buat Feedback / OKR</h2>
+              <h2 className="font-semibold text-stone-900">Buat Feedback / OKR</h2>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Nama Karyawan</label>
+                <label className="block text-xs font-medium text-stone-700 mb-1">Nama Karyawan</label>
                 <input
                   type="text"
                   value={employeeName}
                   onChange={(e) => setEmployeeName(e.target.value)}
                   placeholder="Contoh: Budi Santoso"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Departemen</label>
+                  <label className="block text-xs font-medium text-stone-700 mb-1">Departemen</label>
                   <input
                     type="text"
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
                     placeholder="Engineering"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Periode</label>
+                  <label className="block text-xs font-medium text-stone-700 mb-1">Periode</label>
                   <input
                     type="text"
                     value={reviewPeriod}
                     onChange={(e) => setReviewPeriod(e.target.value)}
                     placeholder="Q1 2026"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Mode</label>
+                <label className="block text-xs font-medium text-stone-700 mb-1">Mode</label>
                 <select
                   value={feedbackMode}
                   onChange={(e) => setFeedbackMode(e.target.value as FeedbackAssistMode)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 >
                   <option value="feedback_polish">Perhalus Feedback (SBI)</option>
                   <option value="okr_builder">Susun OKR SMART</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Catatan Mentah</label>
+                <label className="block text-xs font-medium text-stone-700 mb-1">Catatan Mentah</label>
                 <textarea
                   rows={5}
                   value={rawNotes}
                   onChange={(e) => setRawNotes(e.target.value)}
                   placeholder="Tuliskan observasi kinerja atau target yang ingin dirapikan..."
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
               <button
                 type="submit"
                 disabled={generatingFeedback}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="w-full inline-flex items-center justify-center gap-2 btn-primary text-sm disabled:opacity-60"
               >
                 <Sparkles className="w-4 h-4" />
                 {generatingFeedback ? "Memproses..." : "Proses dengan AI"}
               </button>
             </form>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <h3 className="font-semibold text-slate-900 text-sm mb-3">Riwayat Draf</h3>
+            <div className="surface-card p-4 shadow-sm">
+              <h3 className="font-semibold text-stone-900 text-sm mb-3">Riwayat Draf</h3>
               {feedbackDrafts.length === 0 ? (
-                <p className="text-xs text-slate-500">Belum ada draf feedback atau OKR.</p>
+                <p className="text-xs text-stone-500">Belum ada draf feedback atau OKR.</p>
               ) : (
                 <div className="space-y-2 max-h-80 overflow-y-auto">
                   {feedbackDrafts.map((d) => (
@@ -644,12 +644,12 @@ export function PeopleAnalyticsPage() {
                       onClick={() => setActiveDraft(d)}
                       className={`w-full text-left p-3 rounded-lg border text-sm transition ${
                         activeDraft?.id === d.id
-                          ? "border-indigo-500 bg-indigo-50"
-                          : "border-slate-200 hover:bg-slate-50"
+                          ? "border-brand-500 bg-brand-50"
+                          : "border-stone-200 hover:bg-stone-50"
                       }`}
                     >
-                      <div className="font-medium text-slate-900">{d.employee_name}</div>
-                      <div className="text-xs text-slate-500 mt-0.5 flex items-center justify-between">
+                      <div className="font-medium text-stone-900">{d.employee_name}</div>
+                      <div className="text-xs text-stone-500 mt-0.5 flex items-center justify-between">
                         <span>{d.review_period}</span>
                         <span>{d.mode === "okr_builder" ? "OKR" : "SBI"}</span>
                       </div>
@@ -662,26 +662,26 @@ export function PeopleAnalyticsPage() {
 
           <div className="lg:col-span-2 space-y-4">
             {!activeDraft ? (
-              <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
+              <div className="surface-card p-8 text-center text-sm text-stone-500">
                 Isi formulir di sebelah kiri untuk menghasilkan feedback SBI bebas bias dan rekomendasi OKR SMART.
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+                <div className="surface-card p-5 shadow-sm space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
-                      <h2 className="text-lg font-semibold text-slate-900">
+                      <h2 className="text-lg font-semibold text-stone-900">
                         {activeDraft.employee_name}
                         {activeDraft.department ? ` - ${activeDraft.department}` : ""}
                       </h2>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-stone-500">
                         Periode: {activeDraft.review_period} &bull; Mode: {activeDraft.mode === "okr_builder" ? "OKR Builder" : "Feedback Polish (SBI)"} &bull; Provider: {activeDraft.provider_used}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleCopyFeedback(activeDraft)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-medium text-stone-700 hover:bg-stone-50"
                     >
                       {copiedId === activeDraft.id ? (
                         <>
@@ -699,7 +699,7 @@ export function PeopleAnalyticsPage() {
 
                   {/* Bias Warning Badges */}
                   <div className="space-y-1.5">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Deteksi Bias</h3>
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Deteksi Bias</h3>
                     {activeDraft.bias_flags_json.length === 0 ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium">
                         <Check className="w-3.5 h-3.5" />
@@ -722,8 +722,8 @@ export function PeopleAnalyticsPage() {
 
                   {/* Polished SBI Feedback */}
                   <div className="space-y-1.5">
-                    <h3 className="text-sm font-semibold text-slate-900">Feedback Konstruktif (SBI)</h3>
-                    <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-800 whitespace-pre-wrap">
+                    <h3 className="text-sm font-semibold text-stone-900">Feedback Konstruktif (SBI)</h3>
+                    <div className="p-4 rounded-lg bg-stone-50 border border-stone-200 text-sm text-stone-800 whitespace-pre-wrap">
                       {activeDraft.polished_feedback_id}
                     </div>
                   </div>
@@ -732,15 +732,15 @@ export function PeopleAnalyticsPage() {
                 {/* Suggested OKRs */}
                 {activeDraft.suggested_okrs_json.length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="text-sm font-semibold text-slate-900">Rekomendasi OKR SMART</h3>
+                    <h3 className="text-sm font-semibold text-stone-900">Rekomendasi OKR SMART</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {activeDraft.suggested_okrs_json.map((okr, idx) => (
-                        <div key={idx} className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2">
-                          <div className="text-xs font-semibold text-indigo-600 uppercase tracking-wide">
+                        <div key={idx} className="surface-card p-4 shadow-sm space-y-2">
+                          <div className="text-xs font-semibold text-brand-600 uppercase tracking-wide">
                             Objective {idx + 1}
                           </div>
-                          <p className="text-sm font-medium text-slate-900">{okr.objective}</p>
-                          <ul className="list-disc list-inside text-xs text-slate-700 space-y-1 pt-1">
+                          <p className="text-sm font-medium text-stone-900">{okr.objective}</p>
+                          <ul className="list-disc list-inside text-xs text-stone-700 space-y-1 pt-1">
                             {okr.key_results.map((kr, kIdx) => (
                               <li key={kIdx}>{kr}</li>
                             ))}
@@ -762,62 +762,62 @@ export function PeopleAnalyticsPage() {
           <div className="space-y-4">
             <form
               onSubmit={handleAnalyzeAttendance}
-              className="bg-white border border-slate-200 rounded-xl p-4 space-y-4 shadow-sm"
+              className="surface-card p-4 space-y-4 shadow-sm"
             >
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-semibold text-slate-900">Unggah Absensi</h2>
+                <h2 className="font-semibold text-stone-900">Unggah Absensi</h2>
                 <button
                   type="button"
                   onClick={() => triggerCsvDownload("contoh-absensi-karyawan.csv", SAMPLE_ATTENDANCE_CSV)}
-                  className="text-xs inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50"
+                  className="text-xs inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-stone-200 text-stone-700 hover:bg-stone-50"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Unduh Contoh CSV
                 </button>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Judul Laporan</label>
+                <label className="block text-xs font-medium text-stone-700 mb-1">Judul Laporan</label>
                 <input
                   type="text"
                   value={attendanceTitle}
                   onChange={(e) => setAttendanceTitle(e.target.value)}
                   placeholder="Contoh: Laporan Absensi Maret 2026"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Periode</label>
+                <label className="block text-xs font-medium text-stone-700 mb-1">Periode</label>
                 <input
                   type="text"
                   value={periodLabel}
                   onChange={(e) => setPeriodLabel(e.target.value)}
                   placeholder="Maret 2026"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">File CSV / XLSX</label>
+                <label className="block text-xs font-medium text-stone-700 mb-1">File CSV / XLSX</label>
                 <input
                   type="file"
                   accept=".csv,.xlsx"
                   onChange={(e) => setAttendanceFile(e.target.files?.[0] ?? null)}
-                  className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-medium hover:file:bg-indigo-100"
+                  className="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-brand-50 file:text-brand-700 file:font-medium hover:file:bg-brand-100"
                 />
               </div>
               <button
                 type="submit"
                 disabled={analyzingAttendance}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="w-full inline-flex items-center justify-center gap-2 btn-primary text-sm disabled:opacity-60"
               >
                 <Upload className="w-4 h-4" />
                 {analyzingAttendance ? "Menganalisis..." : "Analisis Absensi"}
               </button>
             </form>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <h3 className="font-semibold text-slate-900 text-sm mb-3">Riwayat Laporan Absensi</h3>
+            <div className="surface-card p-4 shadow-sm">
+              <h3 className="font-semibold text-stone-900 text-sm mb-3">Riwayat Laporan Absensi</h3>
               {attendanceReports.length === 0 ? (
-                <p className="text-xs text-slate-500">Belum ada laporan absensi.</p>
+                <p className="text-xs text-stone-500">Belum ada laporan absensi.</p>
               ) : (
                 <div className="space-y-2 max-h-80 overflow-y-auto">
                   {attendanceReports.map((r) => (
@@ -827,12 +827,12 @@ export function PeopleAnalyticsPage() {
                       onClick={() => setSelectedAttendance(r)}
                       className={`w-full text-left p-3 rounded-lg border text-sm transition ${
                         selectedAttendance?.id === r.id
-                          ? "border-indigo-500 bg-indigo-50"
-                          : "border-slate-200 hover:bg-slate-50"
+                          ? "border-brand-500 bg-brand-50"
+                          : "border-stone-200 hover:bg-stone-50"
                       }`}
                     >
-                      <div className="font-medium text-slate-900">{r.title}</div>
-                      <div className="text-xs text-slate-500 mt-0.5 flex items-center justify-between">
+                      <div className="font-medium text-stone-900">{r.title}</div>
+                      <div className="text-xs text-stone-500 mt-0.5 flex items-center justify-between">
                         <span>{r.period_label}</span>
                         <span>{r.anomalies_count} anomali</span>
                       </div>
@@ -845,28 +845,28 @@ export function PeopleAnalyticsPage() {
 
           <div className="lg:col-span-2 space-y-4">
             {!selectedAttendance ? (
-              <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
+              <div className="surface-card p-8 text-center text-sm text-stone-500">
                 Unggah file absensi CSV/XLSX atau pilih laporan dari riwayat untuk memantau risiko burnout dan keterlambatan.
               </div>
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                    <div className="text-xs text-slate-500 flex items-center gap-1.5">
-                      <Users className="w-4 h-4 text-indigo-600" />
+                  <div className="surface-card p-4 shadow-sm">
+                    <div className="text-xs text-stone-500 flex items-center gap-1.5">
+                      <Users className="w-4 h-4 text-brand-600" />
                       Total Karyawan
                     </div>
-                    <div className="text-2xl font-bold text-slate-900 mt-1">{selectedAttendance.total_employees}</div>
+                    <div className="text-2xl font-bold text-stone-900 mt-1">{selectedAttendance.total_employees}</div>
                   </div>
-                  <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                    <div className="text-xs text-slate-500 flex items-center gap-1.5">
+                  <div className="surface-card p-4 shadow-sm">
+                    <div className="text-xs text-stone-500 flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4 text-amber-500" />
                       Anomali
                     </div>
                     <div className="text-2xl font-bold text-amber-600 mt-1">{selectedAttendance.anomalies_count}</div>
                   </div>
-                  <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                    <div className="text-xs text-slate-500 flex items-center gap-1.5">
+                  <div className="surface-card p-4 shadow-sm">
+                    <div className="text-xs text-stone-500 flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4 text-rose-600" />
                       Risiko Tinggi
                     </div>
@@ -874,26 +874,26 @@ export function PeopleAnalyticsPage() {
                   </div>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                  <h2 className="text-sm font-semibold text-slate-900">{selectedAttendance.title}</h2>
-                  <p className="text-xs text-slate-500 mt-0.5 mb-2">
+                <div className="surface-card p-4 shadow-sm">
+                  <h2 className="text-sm font-semibold text-stone-900">{selectedAttendance.title}</h2>
+                  <p className="text-xs text-stone-500 mt-0.5 mb-2">
                     Periode: {selectedAttendance.period_label} &bull; {selectedAttendance.total_records} catatan
                   </p>
-                  <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                  <p className="text-sm text-stone-700 bg-stone-50 p-3 rounded-lg border border-stone-100">
                     {selectedAttendance.summary_id}
                   </p>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                  <div className="px-4 py-3 border-b border-slate-200">
-                    <h3 className="text-sm font-semibold text-slate-900">Daftar Risiko Burnout &amp; Keterlambatan</h3>
+                <div className="surface-card overflow-hidden shadow-sm">
+                  <div className="px-4 py-3 border-b border-stone-200">
+                    <h3 className="text-sm font-semibold text-stone-900">Daftar Risiko Burnout &amp; Keterlambatan</h3>
                   </div>
                   {selectedAttendance.anomalies_json.length === 0 ? (
-                    <div className="p-6 text-center text-sm text-slate-500">Tidak ada anomali terdeteksi.</div>
+                    <div className="p-6 text-center text-sm text-stone-500">Tidak ada anomali terdeteksi.</div>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
-                        <thead className="bg-slate-50 text-slate-600 text-xs">
+                        <thead className="bg-stone-50 text-stone-600 text-xs">
                           <tr>
                             <th className="text-left px-4 py-2 font-medium">Karyawan</th>
                             <th className="text-left px-4 py-2 font-medium">Divisi</th>
@@ -904,14 +904,14 @@ export function PeopleAnalyticsPage() {
                             <th className="text-left px-4 py-2 font-medium">Catatan</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-stone-100">
                           {selectedAttendance.anomalies_json.map((row, idx) => (
                             <tr key={`${row.employee_name}-${idx}`}>
-                              <td className="px-4 py-2.5 font-medium text-slate-900">{row.employee_name}</td>
-                              <td className="px-4 py-2.5 text-slate-700">{row.division}</td>
-                              <td className="px-4 py-2.5 text-right text-slate-700">{row.late_count}</td>
-                              <td className="px-4 py-2.5 text-right text-slate-700">{row.total_overtime_hours}</td>
-                              <td className="px-4 py-2.5 text-right text-slate-700">{row.absence_days}</td>
+                              <td className="px-4 py-2.5 font-medium text-stone-900">{row.employee_name}</td>
+                              <td className="px-4 py-2.5 text-stone-700">{row.division}</td>
+                              <td className="px-4 py-2.5 text-right text-stone-700">{row.late_count}</td>
+                              <td className="px-4 py-2.5 text-right text-stone-700">{row.total_overtime_hours}</td>
+                              <td className="px-4 py-2.5 text-right text-stone-700">{row.absence_days}</td>
                               <td className="px-4 py-2.5">
                                 <span
                                   className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
@@ -923,7 +923,7 @@ export function PeopleAnalyticsPage() {
                                   {row.risk_level === "high" ? "Tinggi" : "Sedang"}
                                 </span>
                               </td>
-                              <td className="px-4 py-2.5 text-xs text-slate-600">{row.flags.join(", ")}</td>
+                              <td className="px-4 py-2.5 text-xs text-stone-600">{row.flags.join(", ")}</td>
                             </tr>
                           ))}
                         </tbody>

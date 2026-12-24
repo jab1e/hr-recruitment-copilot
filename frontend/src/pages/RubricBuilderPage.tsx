@@ -85,38 +85,47 @@ export function RubricBuilderPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">JD & Rubric Builder: {job?.title}</h1>
-          <p className="text-sm text-slate-500">
-            Status Rubrik: <span className="font-semibold uppercase">{rubric?.status || "Belum dibuat"}</span>
+          <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">
+            JD & Rubric Builder: {job?.title}
+          </h1>
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            Status Rubrik:{" "}
+            <span className="font-semibold uppercase text-brand-700 dark:text-brand-300">
+              {rubric?.status || "Belum dibuat"}
+            </span>
           </p>
         </div>
-        <Link
-          to={`/jobs/${jobId}/screening`}
-          className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
-        >
+        <Link to={`/jobs/${jobId}/screening`} className="btn-primary text-sm">
           Lanjut ke Screening CV
         </Link>
       </div>
 
-      {msg && <div className="p-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm">{msg}</div>}
+      {msg && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300">
+          {msg}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-          <h2 className="font-semibold text-slate-900">Brief / Job Description</h2>
+        <div className="surface-card p-5 space-y-4">
+          <h2 className="font-semibold text-stone-900 dark:text-stone-100">
+            Brief / Job Description
+          </h2>
           <textarea
             rows={12}
             value={brief}
             onChange={(e) => setBrief(e.target.value)}
             placeholder="Tulis brief singkat hiring manager atau tempel JD di sini..."
-            className="w-full rounded-lg border border-slate-300 p-3 text-sm font-mono"
+            className="w-full rounded-lg border border-stone-300 p-3 text-sm font-mono text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
           />
           {user?.role === "hr_admin" && (
             <button
+              type="button"
               onClick={handleGenerate}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+              className="btn-primary inline-flex items-center gap-2 text-sm"
             >
               <Sparkles className="w-4 h-4" />
               {loading ? "Memproses..." : "Generate JD & Rubrik dengan AI"}
@@ -124,10 +133,14 @@ export function RubricBuilderPage() {
           )}
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-          <h2 className="font-semibold text-slate-900">Kriteria Rubrik Berbobot</h2>
+        <div className="surface-card p-5 space-y-4">
+          <h2 className="font-semibold text-stone-900 dark:text-stone-100">
+            Kriteria Rubrik Berbobot
+          </h2>
           <div className="space-y-3">
-            <h3 className="text-xs font-semibold uppercase text-slate-500">Must-Have</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+              Must-Have
+            </h3>
             {mustHaves.map((m, idx) => (
               <div key={m.id} className="flex gap-2 items-center">
                 <input
@@ -137,7 +150,7 @@ export function RubricBuilderPage() {
                     copy[idx] = { ...m, label: e.target.value };
                     setMustHaves(copy);
                   }}
-                  className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                  className="flex-1 rounded-lg border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
                 />
                 <input
                   type="number"
@@ -147,13 +160,15 @@ export function RubricBuilderPage() {
                     copy[idx] = { ...m, weight: Number(e.target.value) };
                     setMustHaves(copy);
                   }}
-                  className="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-right"
+                  className="w-20 rounded-lg border border-stone-300 px-2 py-1.5 text-sm text-right font-mono tabular-nums text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
                 />
-                <span className="text-xs text-slate-500">%</span>
+                <span className="text-xs text-stone-500">%</span>
               </div>
             ))}
 
-            <h3 className="text-xs font-semibold uppercase text-slate-500 pt-2">Nice-to-Have</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400 pt-2">
+              Nice-to-Have
+            </h3>
             {niceToHaves.map((n, idx) => (
               <div key={n.id} className="flex gap-2 items-center">
                 <input
@@ -163,7 +178,7 @@ export function RubricBuilderPage() {
                     copy[idx] = { ...n, label: e.target.value };
                     setNiceToHaves(copy);
                   }}
-                  className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                  className="flex-1 rounded-lg border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
                 />
                 <input
                   type="number"
@@ -173,34 +188,37 @@ export function RubricBuilderPage() {
                     copy[idx] = { ...n, label: e.target.value };
                     setNiceToHaves(copy);
                   }}
-                  className="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-right"
+                  className="w-20 rounded-lg border border-stone-300 px-2 py-1.5 text-sm text-right font-mono tabular-nums text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
                 />
-                <span className="text-xs text-slate-500">%</span>
+                <span className="text-xs text-stone-500">%</span>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-200">
+          <div className="flex flex-wrap gap-2 pt-3 border-t border-stone-200 dark:border-stone-800">
             <button
+              type="button"
               onClick={handleSave}
               disabled={loading || rubric?.status === "locked"}
-              className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+              className="btn-secondary text-xs disabled:opacity-50"
             >
               Simpan Draft
             </button>
             <button
+              type="button"
               onClick={handleApprove}
               disabled={!rubric || rubric.status === "locked"}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-medium hover:bg-emerald-800 disabled:opacity-50 transition-colors"
             >
               <CheckCircle2 className="w-4 h-4" />
               Approve Rubrik
             </button>
             {user?.role === "hr_admin" && (
               <button
+                type="button"
                 onClick={handleLock}
                 disabled={!rubric || rubric.status === "locked"}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-stone-900 text-white text-xs font-medium hover:bg-stone-800 disabled:opacity-50 transition-colors dark:bg-stone-100 dark:text-stone-900"
               >
                 <Lock className="w-4 h-4" />
                 Kunci Rubrik

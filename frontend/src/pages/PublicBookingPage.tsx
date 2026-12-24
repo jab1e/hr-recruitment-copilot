@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   AlertCircle,
@@ -141,7 +141,7 @@ export function PublicBookingPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-stone-50 text-sm text-stone-500">
         <Loader2 className="mr-2 animate-spin" size={18} />
         Memuat halaman penjadwalan...
       </div>
@@ -149,17 +149,17 @@ export function PublicBookingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-10">
+    <div className="min-h-screen bg-stone-50 px-4 py-10">
       <div className="mx-auto max-w-3xl space-y-6">
-        <header className="rounded-xl border border-slate-200 bg-white p-6">
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-indigo-600">
+        <header className="rounded-xl border border-stone-200 bg-white p-6">
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-600">
             <Calendar size={16} />
             Penjadwalan Interview
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-stone-900">
             {booking?.job_title || "Jadwal Interview"}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-stone-600">
             Silakan pilih salah satu slot yang tersedia, lalu konfirmasi jadwal interview Anda.
             {booking?.candidate_anon_code
               ? ` Kode kandidat Anda: ${booking.candidate_anon_code}.`
@@ -192,15 +192,15 @@ export function PublicBookingPage() {
           </div>
         )}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-bold text-slate-900">Slot Tersedia</h2>
-          <p className="mt-1 text-sm text-slate-500">
+        <section className="rounded-xl border border-stone-200 bg-white p-6">
+          <h2 className="text-lg font-bold text-stone-900">Slot Tersedia</h2>
+          <p className="mt-1 text-sm text-stone-500">
             Klik slot yang paling sesuai untuk Anda. Anda dapat mengubah jadwal kapan saja sebelum
             interview berlangsung.
           </p>
 
           {booking?.available_slots.length === 0 ? (
-            <p className="mt-4 rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
+            <p className="mt-4 rounded-lg bg-stone-50 p-4 text-sm text-stone-500">
               Saat ini belum ada slot yang tersedia. Silakan hubungi HR untuk informasi lebih lanjut.
             </p>
           ) : (
@@ -215,17 +215,17 @@ export function PublicBookingPage() {
                     aria-pressed={selected}
                     className={`rounded-xl border p-4 text-left transition ${
                       selected
-                        ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200"
-                        : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50"
+                        ? "border-brand-500 bg-brand-50 ring-2 ring-brand-200"
+                        : "border-stone-200 bg-white hover:border-brand-300 hover:bg-stone-50"
                     }`}
                   >
-                    <span className="block text-sm font-semibold text-slate-900">
+                    <span className="block text-sm font-semibold text-stone-900">
                       {formatSlot(slot)}
                     </span>
-                    <span className="mt-1 block text-xs text-slate-600">
+                    <span className="mt-1 block text-xs text-stone-600">
                       {slot.location_or_link}
                     </span>
-                    <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-indigo-700">
+                    <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand-700">
                       {selected ? (
                         <>
                           <CheckCircle2 size={14} /> Slot dipilih
@@ -245,7 +245,7 @@ export function PublicBookingPage() {
               type="button"
               onClick={() => void handleBook()}
               disabled={!selectedSlotId || busy}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-stone-300"
             >
               {busy && <Loader2 className="animate-spin" size={16} />}
               Konfirmasi / Ubah Jadwal
@@ -263,10 +263,10 @@ export function PublicBookingPage() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
+        <section className="rounded-xl border border-stone-200 bg-white p-6">
           <div className="flex items-center gap-2">
-            <MessageCircle className="text-indigo-600" size={19} />
-            <h2 className="text-lg font-bold text-slate-900">Ajukan Pertanyaan ke HR</h2>
+            <MessageCircle className="text-brand-600" size={19} />
+            <h2 className="text-lg font-bold text-stone-900">Ajukan Pertanyaan ke HR</h2>
           </div>
           <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
             <AlertCircle className="mr-1 inline-block align-[-2px]" size={14} />
@@ -281,12 +281,12 @@ export function PublicBookingPage() {
               onChange={(event) => setMessage(event.target.value)}
               rows={4}
               placeholder="Tulis pertanyaan Anda untuk tim HR..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
             />
             <button
               type="submit"
               disabled={busy || !message.trim()}
-              className="inline-flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-900 disabled:bg-slate-300"
+              className="inline-flex items-center gap-2 rounded-lg bg-stone-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-stone-900 disabled:bg-stone-300"
             >
               <Send size={16} />
               Kirim Pertanyaan

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { Trash2, Wifi } from "lucide-react";
 import { apiFetch } from "../api/client";
 import { useAuth } from "../hooks/useAuth";
@@ -249,16 +249,16 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-slate-900">Pengaturan Sistem (HR Admin)</h1>
-      {statusMsg && <div className="p-3 rounded-lg bg-indigo-50 text-indigo-800 text-sm">{statusMsg}</div>}
+      <h1 className="text-2xl font-bold text-stone-900">Pengaturan Sistem (HR Admin)</h1>
+      {statusMsg && <div className="p-3 rounded-lg bg-brand-50 text-brand-800 text-sm">{statusMsg}</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <form onSubmit={saveAI} className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-          <h2 className="font-semibold text-slate-900">Hybrid AI Provider</h2>
+        <form onSubmit={saveAI} className="surface-card p-5 space-y-4">
+          <h2 className="font-semibold text-stone-900">Hybrid AI Provider</h2>
           <select
             value={ai.provider}
             onChange={(e) => setAi({ ...ai, provider: e.target.value as AISettings["provider"] })}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white"
           >
             <option value="mock">Mock Provider (Demo / Tanpa API Key)</option>
             <option value="gemini">Google Gemini API</option>
@@ -268,29 +268,29 @@ export function SettingsPage() {
             placeholder="Base URL (untuk Ollama/llama-server, mis. http://localhost:11434/v1)"
             value={ai.base_url}
             onChange={(e) => setAi({ ...ai, base_url: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
           <input
             placeholder="Nama Model"
             value={ai.model}
             onChange={(e) => setAi({ ...ai, model: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
           <input
             type="password"
             placeholder={ai.api_key_configured ? "API Key sudah tersimpan (isi untuk ganti)" : "API Key"}
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
           <div className="flex gap-2">
-            <button type="submit" className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium">
+            <button type="submit" className="px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-medium">
               Simpan
             </button>
             <button
               type="button"
               onClick={testConnection}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 text-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-stone-300 text-sm"
             >
               <Wifi className="w-4 h-4" />
               Test Koneksi
@@ -298,9 +298,9 @@ export function SettingsPage() {
           </div>
         </form>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-          <h2 className="font-semibold text-slate-900">Retensi Data CV (UU PDP)</h2>
-          <p className="text-xs text-slate-500">
+        <div className="surface-card p-5 space-y-4">
+          <h2 className="font-semibold text-stone-900">Retensi Data CV (UU PDP)</h2>
+          <p className="text-xs text-stone-500">
             File CV mentah otomatis dihapus setelah melewati batas hari retensi.
           </p>
           <div className="flex gap-2 items-center">
@@ -310,9 +310,9 @@ export function SettingsPage() {
               max={3650}
               value={retentionDays}
               onChange={(e) => setRetentionDays(Number(e.target.value))}
-              className="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-28 rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
-            <span className="text-sm text-slate-600">hari</span>
+            <span className="text-sm text-stone-600">hari</span>
             <button
               onClick={async () => {
                 await apiFetch("/settings/retention", {
@@ -321,7 +321,7 @@ export function SettingsPage() {
                 });
                 setStatusMsg("Durasi retensi diperbarui.");
               }}
-              className="px-3 py-2 rounded-lg border border-slate-300 text-sm"
+              className="px-3 py-2 rounded-lg border border-stone-300 text-sm"
             >
               Simpan
             </button>
@@ -336,11 +336,11 @@ export function SettingsPage() {
         </div>
       </div>
 
-      <form onSubmit={saveCompanyProfile} className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      <form onSubmit={saveCompanyProfile} className="surface-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-semibold text-slate-900">Profil Perusahaan &amp; Kop Surat Resmi</h2>
-            <p className="text-xs text-slate-500 mt-1">
+            <h2 className="font-semibold text-stone-900">Profil Perusahaan &amp; Kop Surat Resmi</h2>
+            <p className="text-xs text-stone-500 mt-1">
               Otomatis tampil di PDF Surat HR (Offering, PKWT, PKWTT, Paklaring) dan Laporan Eksekutif PDF.
             </p>
           </div>
@@ -352,162 +352,162 @@ export function SettingsPage() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">Nama Perusahaan (PT)</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">Nama Perusahaan (PT)</span>
             <input
               value={company.company_name}
               onChange={(e) => setCompany({ ...company, company_name: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">Alamat Kantor</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">Alamat Kantor</span>
             <input
               value={company.company_address}
               onChange={(e) => setCompany({ ...company, company_address: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">Telepon</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">Telepon</span>
             <input
               value={company.company_phone}
               onChange={(e) => setCompany({ ...company, company_phone: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">Email Resmi</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">Email Resmi</span>
             <input
               value={company.company_email}
               onChange={(e) => setCompany({ ...company, company_email: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">Website</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">Website</span>
             <input
               value={company.company_website}
               onChange={(e) => setCompany({ ...company, company_website: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">Logo Perusahaan (PNG/JPG, maks 2 MB)</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">Logo Perusahaan (PNG/JPG, maks 2 MB)</span>
             <input
               type="file"
               accept=".png,.jpg,.jpeg"
               onChange={uploadCompanyLogoFile}
-              className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-medium"
+              className="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:font-medium"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">Nama Penandatangan HRD</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">Nama Penandatangan HRD</span>
             <input
               value={company.hr_signer_name}
               onChange={(e) => setCompany({ ...company, hr_signer_name: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">Jabatan Penandatangan</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">Jabatan Penandatangan</span>
             <input
               value={company.hr_signer_title}
               onChange={(e) => setCompany({ ...company, hr_signer_title: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
         </div>
-        <button type="submit" className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+        <button type="submit" className="px-4 py-2 rounded-lg btn-primary text-sm">
           Simpan Profil Perusahaan
         </button>
       </form>
 
-      <form onSubmit={saveNotifications} className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      <form onSubmit={saveNotifications} className="surface-card p-5 space-y-4">
         <div>
-          <h2 className="font-semibold text-slate-900">Pengaturan Notifikasi (SMTP & Link Booking)</h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <h2 className="font-semibold text-stone-900">Pengaturan Notifikasi (SMTP & Link Booking)</h2>
+          <p className="text-xs text-stone-500 mt-1">
             Konfigurasi pengiriman email undangan dan tautan booking publik. Jika dikosongkan, sistem memakai fallback environment variable.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">SMTP Host</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">SMTP Host</span>
             <input
               placeholder="smtp.gmail.com"
               value={notif.smtp_host}
               onChange={(e) => setNotif({ ...notif, smtp_host: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">SMTP Port</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">SMTP Port</span>
             <input
               type="number"
               min={1}
               max={65535}
               value={notif.smtp_port}
               onChange={(e) => setNotif({ ...notif, smtp_port: Number(e.target.value) || 587 })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">SMTP User</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">SMTP User</span>
             <input
               placeholder="user@example.com"
               value={notif.smtp_user}
               onChange={(e) => setNotif({ ...notif, smtp_user: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">SMTP From (Pengirim)</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">SMTP From (Pengirim)</span>
             <input
               placeholder="HR Team <hr@example.com>"
               value={notif.smtp_from}
               onChange={(e) => setNotif({ ...notif, smtp_from: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">SMTP Password</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">SMTP Password</span>
             <input
               type="password"
               placeholder={notif.smtp_password_configured ? "Password sudah tersimpan (isi untuk ganti)" : "Password SMTP"}
               value={smtpPassword}
               onChange={(e) => setSmtpPassword(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
-            <p className="mt-1 text-[11px] text-slate-400">
+            <p className="mt-1 text-[11px] text-stone-400">
               Status: {notif.smtp_password_configured ? "Terkonfigurasi" : "Belum dikonfigurasi"}
             </p>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-600">Public Booking Base URL</span>
+            <span className="mb-1 block text-xs font-medium text-stone-600">Public Booking Base URL</span>
             <input
               placeholder="https://hr.example.com/booking"
               value={notif.public_booking_base_url}
               onChange={(e) => setNotif({ ...notif, public_booking_base_url: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
-            <p className="mt-1 text-[11px] text-slate-400">
-              Contoh: <code className="bg-slate-100 px-1 rounded">http://192.168.1.10:5173/booking</code> atau domain HTTPS produksi.
+            <p className="mt-1 text-[11px] text-stone-400">
+              Contoh: <code className="bg-stone-100 px-1 rounded">http://192.168.1.10:5173/booking</code> atau domain HTTPS produksi.
             </p>
           </label>
         </div>
-        <div className="pt-4 border-t border-slate-200 space-y-3">
+        <div className="pt-4 border-t border-stone-200 space-y-3">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">Webhook Alert (Slack / Google Chat / WhatsApp Bridge)</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-sm font-semibold text-stone-900">Webhook Alert (Slack / Google Chat / WhatsApp Bridge)</h3>
+            <p className="text-xs text-stone-500">
               Kirim notifikasi real-time ke channel tim HR saat event penting terjadi.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <label className="inline-flex items-center gap-2 text-sm text-slate-700">
+            <label className="inline-flex items-center gap-2 text-sm text-stone-700">
               <input
                 type="checkbox"
                 checked={notif.webhook_enabled}
                 onChange={(e) => setNotif({ ...notif, webhook_enabled: e.target.checked })}
-                className="rounded border-slate-300 text-indigo-600"
+                className="rounded border-stone-300 text-brand-600"
               />
               Aktifkan Webhook Alert
             </label>
@@ -516,9 +516,9 @@ export function SettingsPage() {
             placeholder="https://hooks.slack.com/services/... atau endpoint webhook WA"
             value={notif.webhook_url}
             onChange={(e) => setNotif({ ...notif, webhook_url: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
-          <div className="flex flex-wrap gap-4 text-xs text-slate-700">
+          <div className="flex flex-wrap gap-4 text-xs text-stone-700">
             {[
               { id: "escalation", label: "Eskalasi Jadwal Kandidat" },
               { id: "burnout_high_risk", label: "Anomali Burnout Risiko Tinggi" },
@@ -530,7 +530,7 @@ export function SettingsPage() {
                   type="checkbox"
                   checked={notif.webhook_events.includes(item.id)}
                   onChange={() => toggleWebhookEvent(item.id)}
-                  className="rounded border-slate-300 text-indigo-600"
+                  className="rounded border-stone-300 text-brand-600"
                 />
                 {item.label}
               </label>
@@ -539,38 +539,38 @@ export function SettingsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-2">
-          <button type="submit" className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+          <button type="submit" className="px-4 py-2 rounded-lg btn-primary text-sm">
             Simpan Pengaturan Notifikasi
           </button>
           <button
             type="button"
             onClick={sendTestWebhookNow}
-            className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium hover:bg-slate-50"
+            className="px-4 py-2 rounded-lg border border-stone-300 text-sm font-medium hover:bg-stone-50"
           >
             Tes Webhook
           </button>
         </div>
 
-        <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center gap-2">
+        <div className="pt-3 border-t border-stone-200 flex flex-wrap items-center gap-2">
           <input
             type="email"
             placeholder="email-tujuan@kantor.local"
             value={testEmailTo}
             onChange={(e) => setTestEmailTo(e.target.value)}
-            className="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="flex-1 min-w-[220px] rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
           <button
             type="button"
             onClick={sendTestEmailNow}
-            className="px-4 py-2 rounded-lg border border-indigo-200 text-indigo-700 text-sm font-medium hover:bg-indigo-50"
+            className="px-4 py-2 rounded-lg border border-brand-200 text-brand-700 text-sm font-medium hover:bg-brand-50"
           >
             Kirim Email Tes
           </button>
         </div>
       </form>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
-        <h2 className="font-semibold text-slate-900 mb-3">Manajemen Akun Pengguna (HR & Hiring Manager)</h2>
+      <div className="surface-card p-5">
+        <h2 className="font-semibold text-stone-900 mb-3">Manajemen Akun Pengguna (HR & Hiring Manager)</h2>
         
         {/* Form tambah pengguna baru */}
         <div className="space-y-3 mb-4">
@@ -579,33 +579,33 @@ export function SettingsPage() {
               placeholder="Nama"
               value={newUser.name}
               onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
             <input
               placeholder="Email"
               type="email"
               value={newUser.email}
               onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
             <input
               type="password"
               placeholder="Password (min 8 karakter)"
               value={newUser.password}
               onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
             <select
               value={newUser.role}
               onChange={(e) => setNewUser({ ...newUser, role: e.target.value as Role })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             >
               <option value="hr_admin">HR Admin</option>
               <option value="hiring_manager">Hiring Manager</option>
             </select>
             <button
               type="submit"
-              className="col-span-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+              className="col-span-2 px-4 py-2 rounded-lg btn-primary text-sm"
             >
               Buat Pengguna
             </button>
@@ -615,11 +615,11 @@ export function SettingsPage() {
         {/* Tabel daftar pengguna */}
         <div>
           {users.length === 0 ? (
-            <p className="text-sm text-slate-500">Belum ada pengguna terdaftar.</p>
+            <p className="text-sm text-stone-500">Belum ada pengguna terdaftar.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-slate-600">
-                <thead className="text-slate-500 border-b border-slate-100">
+              <table className="w-full text-sm text-stone-600">
+                <thead className="text-stone-500 border-b border-stone-100">
                   <tr>
                     <th className="text-left">Nama</th>
                     <th className="text-left">Email</th>
@@ -630,11 +630,11 @@ export function SettingsPage() {
                 </thead>
                 <tbody>
                   {users.map((user) => (
-                    <tr key={user.id} className="border-b border-slate-100 hover:bg-slate-50">
+                    <tr key={user.id} className="border-b border-stone-100 hover:bg-stone-50">
                       <td className="font-medium">{user.name}</td>
                       <td>{user.email}</td>
                       <td>
-                        <span className={user.role === "hr_admin" ? "text-indigo-600" : "text-indigo-500"}>
+                        <span className={user.role === "hr_admin" ? "text-brand-600" : "text-brand-500"}>
                           {user.role}
                         </span>
                       </td>
@@ -647,7 +647,7 @@ export function SettingsPage() {
                         <div className="inline-flex items-center justify-end gap-3">
                           <button
                             onClick={() => handleEditClick(user)}
-                            className="text-indigo-600 hover:underline text-sm"
+                            className="text-brand-600 hover:underline text-sm"
                           >
                             Edit
                           </button>
@@ -669,19 +669,19 @@ export function SettingsPage() {
 
         {/* Form edit pengguna (diasanpan inline) */}
         {editingUser && (
-          <div className="mt-4 bg-white border border-slate-200 rounded-xl p-4">
-            <h3 className="font-semibold text-slate-900 mb-3">Edit Pengguna</h3>
+          <div className="mt-4 surface-card p-4">
+            <h3 className="font-semibold text-stone-900 mb-3">Edit Pengguna</h3>
             <form onSubmit={saveEdit} className="space-y-3">
               <input
                 placeholder="Nama"
                 value={editForm.name}
                 onChange={(e) => setEditForm({ name: e.target.value, role: editForm.role })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
               />
               <select
                 value={editForm.role}
                 onChange={(e) => setEditForm({ name: editForm.name, role: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
               >
                 <option value="hr_admin">HR Admin</option>
                 <option value="hiring_manager">Hiring Manager</option>
@@ -689,14 +689,14 @@ export function SettingsPage() {
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium"
+                  className="px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-medium"
                 >
                   Simpan Perubahan
                 </button>
                 <button
                   type="button"
                   onClick={cancelEdit}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 text-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-stone-300 text-sm"
                 >
                   Batal
                 </button>

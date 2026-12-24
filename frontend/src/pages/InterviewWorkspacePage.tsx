@@ -73,7 +73,7 @@ function recommendationStyle(value: ScorecardRecommendation | null) {
     case "do_not_proceed":
       return "bg-rose-100 text-rose-800";
     default:
-      return "bg-slate-100 text-slate-600";
+      return "bg-stone-100 text-stone-600";
   }
 }
 
@@ -385,19 +385,19 @@ export function InterviewWorkspacePage() {
         <div>
           <Link
             to="/"
-            className="mb-3 inline-flex items-center text-sm text-slate-500 hover:text-slate-800"
+            className="mb-3 inline-flex items-center text-sm text-stone-500 hover:text-stone-800"
           >
             ← Kembali ke daftar lowongan
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900">Workspace Interview</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-stone-900">Workspace Interview</h1>
+          <p className="mt-1 text-sm text-stone-500">
             Kelola sesi, transkrip, dan scorecard kandidat.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
         >
           <Plus size={17} />
           Sesi Interview Baru
@@ -416,16 +416,16 @@ export function InterviewWorkspacePage() {
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2 py-16 text-sm text-slate-500">
+        <div className="flex items-center gap-2 py-16 text-sm text-stone-500">
           <Loader2 className="animate-spin" size={18} />
           Memuat sesi interview...
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <aside className="rounded-xl border border-slate-200 bg-white p-4">
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Sesi Interview</h2>
+          <aside className="surface-card p-4">
+            <h2 className="mb-3 text-sm font-semibold text-stone-900">Sesi Interview</h2>
             {sessions.length === 0 ? (
-              <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">
+              <p className="rounded-lg bg-stone-50 p-3 text-sm text-stone-500">
                 Belum ada sesi interview untuk lowongan ini.
               </p>
             ) : (
@@ -440,14 +440,14 @@ export function InterviewWorkspacePage() {
                       onClick={() => setSelectedId(session.id)}
                       className={`w-full rounded-lg border p-3 text-left transition ${
                         active
-                          ? "border-indigo-300 bg-indigo-50"
-                          : "border-slate-200 hover:bg-slate-50"
+                          ? "border-brand-300 bg-brand-50"
+                          : "border-stone-200 hover:bg-stone-50"
                       }`}
                     >
-                      <span className="block truncate text-sm font-semibold text-slate-900">
+                      <span className="block truncate text-sm font-semibold text-stone-900">
                         {session.candidate_label || candidateLabel(candidate)}
                       </span>
-                      <span className="mt-1 block text-xs text-slate-500">
+                      <span className="mt-1 block text-xs text-stone-500">
                         Sesi #{session.id} · {formatDate(session.created_at)}
                       </span>
                     </button>
@@ -459,25 +459,25 @@ export function InterviewWorkspacePage() {
 
           <main className="min-w-0 space-y-6">
             {!detail ? (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-                <ClipboardCheck className="mx-auto mb-3 text-slate-400" size={32} />
-                <h2 className="font-semibold text-slate-800">Pilih sesi interview</h2>
-                <p className="mt-1 text-sm text-slate-500">
+              <div className="rounded-xl border border-dashed border-stone-300 bg-white p-10 text-center">
+                <ClipboardCheck className="mx-auto mb-3 text-stone-400" size={32} />
+                <h2 className="font-semibold text-stone-800">Pilih sesi interview</h2>
+                <p className="mt-1 text-sm text-stone-500">
                   Pilih sesi yang sudah ada atau buat sesi baru untuk memulai.
                 </p>
               </div>
             ) : (
               <>
-                <section className="rounded-xl border border-slate-200 bg-white p-5">
+                <section className="surface-card p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                      <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
                         Kandidat
                       </p>
-                      <h2 className="mt-1 text-lg font-bold text-slate-900">
+                      <h2 className="mt-1 text-lg font-bold text-stone-900">
                         {detail.candidate_label || candidateLabel(selectedCandidate)}
                       </h2>
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-sm text-stone-500">
                         Sesi #{detail.id} · Dibuat {formatDate(detail.created_at)}
                       </p>
                     </div>
@@ -490,14 +490,14 @@ export function InterviewWorkspacePage() {
                   </div>
                 </section>
 
-                <section className="rounded-xl border border-slate-200 bg-white p-5">
+                <section className="surface-card p-5">
                   <div className="mb-4 flex items-center gap-2">
-                    <FileAudio className="text-indigo-600" size={19} />
-                    <h2 className="font-semibold text-slate-900">Rekaman Audio</h2>
+                    <FileAudio className="text-brand-600" size={19} />
+                    <h2 className="font-semibold text-stone-900">Rekaman Audio</h2>
                   </div>
 
                   {detail.audio_filename && (
-                    <p className="mb-3 text-sm text-slate-600">
+                    <p className="mb-3 text-sm text-stone-600">
                       Audio: <span className="font-medium">{detail.audio_filename}</span>
                       {detail.audio_expires_at && (
                         <> · Retensi sampai {formatDate(detail.audio_expires_at)}</>
@@ -505,14 +505,14 @@ export function InterviewWorkspacePage() {
                     </p>
                   )}
 
-                  <label className="mb-4 flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                  <label className="mb-4 flex cursor-pointer items-start gap-3 rounded-lg border border-stone-200 bg-stone-50 p-3">
                     <input
                       type="checkbox"
                       checked={recordingConsent}
                       onChange={(event) => setRecordingConsent(event.target.checked)}
-                      className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600"
+                      className="mt-1 h-4 w-4 rounded border-stone-300 text-brand-600"
                     />
-                    <span className="text-sm text-slate-700">
+                    <span className="text-sm text-stone-700">
                       Saya memastikan persetujuan kandidat untuk merekam dan memproses audio
                       interview telah diperoleh.
                     </span>
@@ -523,13 +523,13 @@ export function InterviewWorkspacePage() {
                       type="file"
                       accept=".mp3,.wav,.m4a,.webm,.ogg,audio/*"
                       onChange={onAudioSelected}
-                      className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700"
+                      className="block w-full text-sm text-stone-600 file:mr-3 file:rounded-md file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-stone-700"
                     />
                     <button
                       type="button"
                       onClick={() => void uploadAudio()}
                       disabled={!audioFile || !recordingConsent || busy}
-                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-stone-300"
                     >
                       {busy ? <Loader2 className="animate-spin" size={16} /> : <Upload size={16} />}
                       Unggah & Transkripsikan
@@ -537,30 +537,30 @@ export function InterviewWorkspacePage() {
                   </div>
                 </section>
 
-                <section className="rounded-xl border border-slate-200 bg-white p-5">
+                <section className="surface-card p-5">
                   <div className="mb-4 flex items-center gap-2">
-                    <FileText className="text-indigo-600" size={19} />
-                    <h2 className="font-semibold text-slate-900">Transkrip & Catatan Mentah</h2>
+                    <FileText className="text-brand-600" size={19} />
+                    <h2 className="font-semibold text-stone-900">Transkrip & Catatan Mentah</h2>
                   </div>
                   <div className="grid gap-4 xl:grid-cols-2">
                     <label className="block">
-                      <span className="mb-1.5 block text-sm font-medium text-slate-700">Transkrip</span>
+                      <span className="mb-1.5 block text-sm font-medium text-stone-700">Transkrip</span>
                       <textarea
                         value={transcript}
                         onChange={(event) => setTranscript(event.target.value)}
                         rows={12}
                         placeholder="Pewawancara: ...&#10;Kandidat: ..."
-                        className="w-full rounded-lg border border-slate-300 p-3 text-sm leading-6 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                        className="w-full rounded-lg border border-stone-300 p-3 text-sm leading-6 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                       />
                     </label>
                     <label className="block">
-                      <span className="mb-1.5 block text-sm font-medium text-slate-700">Catatan mentah</span>
+                      <span className="mb-1.5 block text-sm font-medium text-stone-700">Catatan mentah</span>
                       <textarea
                         value={rawNotes}
                         onChange={(event) => setRawNotes(event.target.value)}
                         rows={12}
                         placeholder="Tambahkan catatan selama interview..."
-                        className="w-full rounded-lg border border-slate-300 p-3 text-sm leading-6 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                        className="w-full rounded-lg border border-stone-300 p-3 text-sm leading-6 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                       />
                     </label>
                   </div>
@@ -569,7 +569,7 @@ export function InterviewWorkspacePage() {
                       type="button"
                       onClick={() => void saveTranscriptAndNotes()}
                       disabled={busy}
-                      className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50"
                     >
                       <Save size={16} />
                       Simpan Transkrip & Catatan
@@ -578,7 +578,7 @@ export function InterviewWorkspacePage() {
                       type="button"
                       onClick={() => void generateScorecard()}
                       disabled={busy || (!transcript.trim() && !rawNotes.trim()) || finalized}
-                      className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                      className="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-stone-300"
                     >
                       <Sparkles size={16} />
                       Generate Scorecard dengan AI
@@ -587,16 +587,16 @@ export function InterviewWorkspacePage() {
                 </section>
 
                 {scorecardDraft && detail.scorecard && (
-                  <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
+                  <section className="space-y-5 surface-card p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <h2 className="text-lg font-bold text-slate-900">Scorecard</h2>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <h2 className="text-lg font-bold text-stone-900">Scorecard</h2>
+                        <p className="mt-1 text-sm text-stone-500">
                           {finalized ? "Scorecard sudah difinalisasi dan dikunci." : "Draft dapat diedit sampai difinalisasi."}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-indigo-100 px-3 py-1 text-sm font-bold text-indigo-800">
+                        <span className="rounded-full bg-brand-100 px-3 py-1 text-sm font-bold text-brand-800">
                           Skor: {detail.scorecard.overall_score ?? "-"}
                           {detail.scorecard.overall_score !== null ? "/100" : ""}
                         </span>
@@ -617,17 +617,17 @@ export function InterviewWorkspacePage() {
                         {scorecardDraft.criteria_scores_json.map((criterion, index) => (
                           <div
                             key={`${criterion.criterion_id}-${index}`}
-                            className="rounded-lg border border-slate-200 p-4"
+                            className="rounded-lg border border-stone-200 p-4"
                           >
                             <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                               <div>
-                                <h3 className="font-semibold text-slate-900">{criterion.label}</h3>
-                                <p className="mt-0.5 text-xs text-slate-500">
+                                <h3 className="font-semibold text-stone-900">{criterion.label}</h3>
+                                <p className="mt-0.5 text-xs text-stone-500">
                                   {criterion.category === "must_have" ? "Must-have" : "Nice-to-have"}
                                   {criterion.weight !== undefined ? ` · Bobot ${criterion.weight}` : ""}
                                 </p>
                               </div>
-                              <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                              <label className="flex items-center gap-2 text-sm font-medium text-stone-700">
                                 Skor
                                 <select
                                   value={criterion.score}
@@ -635,7 +635,7 @@ export function InterviewWorkspacePage() {
                                   onChange={(event) =>
                                     updateCriterion(index, "score", Number(event.target.value))
                                   }
-                                  className="rounded-md border border-slate-300 px-2 py-1 outline-none focus:border-indigo-500 disabled:bg-slate-100"
+                                  className="rounded-md border border-stone-300 px-2 py-1 outline-none focus:border-brand-500 disabled:bg-stone-100"
                                 >
                                   {[1, 2, 3, 4, 5].map((score) => (
                                     <option key={score} value={score}>
@@ -646,7 +646,7 @@ export function InterviewWorkspacePage() {
                               </label>
                             </div>
                             <label className="block">
-                              <span className="mb-1 block text-xs font-medium text-slate-600">
+                              <span className="mb-1 block text-xs font-medium text-stone-600">
                                 Kutipan bukti verbatim
                               </span>
                               <textarea
@@ -656,11 +656,11 @@ export function InterviewWorkspacePage() {
                                   updateCriterion(index, "evidence_quote", event.target.value)
                                 }
                                 rows={3}
-                                className="w-full rounded-md border border-slate-300 p-3 text-sm italic leading-6 outline-none focus:border-indigo-500 disabled:bg-slate-50"
+                                className="w-full rounded-md border border-stone-300 p-3 text-sm italic leading-6 outline-none focus:border-brand-500 disabled:bg-stone-50"
                               />
                             </label>
                             {criterion.notes_id && (
-                              <p className="mt-2 text-xs text-slate-400">
+                              <p className="mt-2 text-xs text-stone-400">
                                 Referensi catatan: {criterion.notes_id}
                               </p>
                             )}
@@ -668,14 +668,14 @@ export function InterviewWorkspacePage() {
                         ))}
                       </div>
                     ) : (
-                      <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
+                      <p className="rounded-lg bg-stone-50 p-4 text-sm text-stone-500">
                         Belum ada kriteria di scorecard.
                       </p>
                     )}
 
                     <div className="grid gap-4 md:grid-cols-2">
                       <label className="block">
-                        <span className="mb-1.5 block text-sm font-medium text-slate-700">
+                        <span className="mb-1.5 block text-sm font-medium text-stone-700">
                           Kekuatan
                         </span>
                         <textarea
@@ -684,11 +684,11 @@ export function InterviewWorkspacePage() {
                           onChange={(event) => updateStringList("strengths_json", event.target.value)}
                           rows={5}
                           placeholder="Satu poin per baris"
-                          className="w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-50"
+                          className="w-full rounded-lg border border-stone-300 p-3 text-sm outline-none focus:border-brand-500 disabled:bg-stone-50"
                         />
                       </label>
                       <label className="block">
-                        <span className="mb-1.5 block text-sm font-medium text-slate-700">
+                        <span className="mb-1.5 block text-sm font-medium text-stone-700">
                           Red flags
                         </span>
                         <textarea
@@ -697,13 +697,13 @@ export function InterviewWorkspacePage() {
                           onChange={(event) => updateStringList("red_flags_json", event.target.value)}
                           rows={5}
                           placeholder="Satu poin per baris"
-                          className="w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-50"
+                          className="w-full rounded-lg border border-stone-300 p-3 text-sm outline-none focus:border-brand-500 disabled:bg-stone-50"
                         />
                       </label>
                     </div>
 
                     <label className="block">
-                      <span className="mb-1.5 block text-sm font-medium text-slate-700">
+                      <span className="mb-1.5 block text-sm font-medium text-stone-700">
                         Catatan keseluruhan
                       </span>
                       <textarea
@@ -715,12 +715,12 @@ export function InterviewWorkspacePage() {
                           )
                         }
                         rows={4}
-                        className="w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-50"
+                        className="w-full rounded-lg border border-stone-300 p-3 text-sm outline-none focus:border-brand-500 disabled:bg-stone-50"
                       />
                     </label>
 
                     <label className="block">
-                      <span className="mb-1.5 block text-sm font-medium text-slate-700">
+                      <span className="mb-1.5 block text-sm font-medium text-stone-700">
                         Draft Email Feedback Kandidat
                       </span>
                       <textarea
@@ -734,25 +734,25 @@ export function InterviewWorkspacePage() {
                           )
                         }
                         rows={7}
-                        className="w-full rounded-lg border border-slate-300 p-3 text-sm leading-6 outline-none focus:border-indigo-500 disabled:bg-slate-50"
+                        className="w-full rounded-lg border border-stone-300 p-3 text-sm leading-6 outline-none focus:border-brand-500 disabled:bg-stone-50"
                       />
                       <button
                         type="button"
                         onClick={() => void copyFeedbackEmail()}
                         disabled={!scorecardDraft.feedback_email_draft}
-                        className="mt-2 inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                        className="mt-2 inline-flex items-center gap-2 rounded-md border border-stone-300 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50"
                       >
                         <Copy size={15} />
                         Salin Draft Email
                       </button>
                     </label>
 
-                    <div className="flex flex-wrap gap-3 border-t border-slate-200 pt-4">
+                    <div className="flex flex-wrap gap-3 border-t border-stone-200 pt-4">
                       <button
                         type="button"
                         onClick={() => void saveScorecard()}
                         disabled={busy || finalized}
-                        className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Save size={16} />
                         Simpan Draft
@@ -761,7 +761,7 @@ export function InterviewWorkspacePage() {
                         type="button"
                         onClick={() => void finalizeScorecard()}
                         disabled={busy || finalized}
-                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-stone-300"
                       >
                         <CheckCircle2 size={16} />
                         Finalisasi Scorecard
@@ -769,7 +769,7 @@ export function InterviewWorkspacePage() {
                       <button
                         type="button"
                         onClick={() => void downloadScorecard()}
-                        className="inline-flex items-center gap-2 rounded-lg border border-indigo-300 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
+                        className="inline-flex items-center gap-2 rounded-lg border border-brand-300 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50"
                       >
                         <Download size={16} />
                         Unduh Scorecard (.pdf)
@@ -784,32 +784,29 @@ export function InterviewWorkspacePage() {
       )}
 
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/40 p-4">
           <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="create-interview-title"
-            className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
+            role="dialog" aria-modal="true" aria-labelledby="create-interview-title" className="modal-enter w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
           >
             <div className="mb-4 flex items-center justify-between">
-              <h2 id="create-interview-title" className="text-lg font-bold text-slate-900">
+              <h2 id="create-interview-title" className="text-lg font-bold text-stone-900">
                 Sesi Interview Baru
               </h2>
               <button
                 type="button"
                 aria-label="Tutup"
                 onClick={() => setShowCreateModal(false)}
-                className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+                className="rounded-md p-1 text-stone-500 hover:bg-stone-100"
               >
                 <X size={19} />
               </button>
             </div>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-slate-700">Pilih kandidat</span>
+              <span className="mb-1.5 block text-sm font-medium text-stone-700">Pilih kandidat</span>
               <select
                 value={candidateToInterview}
                 onChange={(event) => setCandidateToInterview(event.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-brand-500"
               >
                 <option value="">Pilih kandidat...</option>
                 {candidates.map((candidate) => (
@@ -828,7 +825,7 @@ export function InterviewWorkspacePage() {
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
               >
                 Batal
               </button>
@@ -836,7 +833,7 @@ export function InterviewWorkspacePage() {
                 type="button"
                 onClick={() => void createInterview()}
                 disabled={!candidateToInterview || busy}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:bg-slate-300"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:bg-stone-300"
               >
                 {busy && <Loader2 className="animate-spin" size={15} />}
                 Buat Sesi

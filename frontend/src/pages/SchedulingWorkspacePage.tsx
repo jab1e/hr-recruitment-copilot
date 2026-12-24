@@ -108,9 +108,9 @@ function statusBadge(status: string): { label: string; className: string } {
     case "escalated_to_hr":
       return { label: "Eskalasi ke HR", className: "bg-red-100 text-red-800" };
     case "expired":
-      return { label: "Kedaluwarsa", className: "bg-slate-100 text-slate-600" };
+      return { label: "Kedaluwarsa", className: "bg-stone-100 text-stone-600" };
     default:
-      return { label: "Terkirim", className: "bg-indigo-100 text-indigo-800" };
+      return { label: "Terkirim", className: "bg-brand-100 text-brand-800" };
   }
 }
 
@@ -366,26 +366,26 @@ export function SchedulingWorkspacePage() {
 
   function renderMessageLog(messages: FollowupMessageLogOut[]) {
     if (messages.length === 0) {
-      return <p className="py-2 text-xs text-slate-500">Belum ada pesan yang tercatat.</p>;
+      return <p className="py-2 text-xs text-stone-500">Belum ada pesan yang tercatat.</p>;
     }
     return (
       <ul className="mt-2 space-y-2">
         {messages.map((message) => (
           <li
             key={message.id}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+            className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-stone-800">
                 {MESSAGE_TYPE_LABELS[message.message_type] || message.message_type}
               </span>
-              <span className="text-slate-500">
+              <span className="text-stone-500">
                 {message.direction === "inbound" ? "Masuk" : "Keluar"} • {message.channel} •{" "}
                 {DELIVERY_LABELS[message.delivery_status] || message.delivery_status} •{" "}
                 {formatDateTime(message.created_at)}
               </span>
             </div>
-            <p className="mt-1 whitespace-pre-wrap text-slate-700">{message.content_text}</p>
+            <p className="mt-1 whitespace-pre-wrap text-stone-700">{message.content_text}</p>
           </li>
         ))}
       </ul>
@@ -396,26 +396,26 @@ export function SchedulingWorkspacePage() {
     <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Link to="/" className="mb-3 inline-flex text-sm text-slate-500 hover:text-slate-800">
+          <Link to="/" className="mb-3 inline-flex text-sm text-stone-500 hover:text-stone-800">
             ← Kembali ke daftar lowongan
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-stone-900">
             Workspace Penjadwalan: {job?.title || "Lowongan"}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-stone-500">
             Kelola slot interviewer, undangan jadwal, follow-up, dan eskalasi kandidat.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/jobs/${jobId}/screening`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
           >
             Screening
           </Link>
           <Link
             to={`/jobs/${jobId}/interviews`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
           >
             Interview
           </Link>
@@ -434,46 +434,46 @@ export function SchedulingWorkspacePage() {
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2 py-16 text-sm text-slate-500">
+        <div className="flex items-center gap-2 py-16 text-sm text-stone-500">
           <Loader2 className="animate-spin" size={18} />
           Memuat data penjadwalan...
         </div>
       ) : (
         <>
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <section className="surface-card p-5">
             <div className="mb-4 flex items-center gap-2">
-              <Calendar className="text-indigo-600" size={19} />
-              <h2 className="text-lg font-bold text-slate-900">Slot Tersedia Interviewer</h2>
+              <Calendar className="text-brand-600" size={19} />
+              <h2 className="text-lg font-bold text-stone-900">Slot Tersedia Interviewer</h2>
             </div>
 
             <form
               onSubmit={handleCreateSlot}
-              className="mb-5 grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 md:grid-cols-[1fr_1fr_1.2fr_auto_auto]"
+              className="mb-5 grid gap-3 rounded-lg border border-stone-200 bg-stone-50 p-4 md:grid-cols-[1fr_1fr_1.2fr_auto_auto]"
             >
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-600">Waktu Mulai</span>
+                <span className="mb-1 block text-xs font-medium text-stone-600">Waktu Mulai</span>
                 <input
                   type="datetime-local"
                   value={slotForm.start_time}
                   onChange={(event) =>
                     setSlotForm((current) => ({ ...current, start_time: event.target.value }))
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-600">Waktu Selesai</span>
+                <span className="mb-1 block text-xs font-medium text-stone-600">Waktu Selesai</span>
                 <input
                   type="datetime-local"
                   value={slotForm.end_time}
                   onChange={(event) =>
                     setSlotForm((current) => ({ ...current, end_time: event.target.value }))
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-600">
+                <span className="mb-1 block text-xs font-medium text-stone-600">
                   Lokasi / Link Meeting
                 </span>
                 <input
@@ -485,18 +485,18 @@ export function SchedulingWorkspacePage() {
                     }))
                   }
                   placeholder="Google Meet / Kantor"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-600">Pewawancara</span>
+                <span className="mb-1 block text-xs font-medium text-stone-600">Pewawancara</span>
                 {interviewers.length > 0 ? (
                   <select
                     value={slotForm.interviewerId}
                     onChange={(event) =>
                       setSlotForm((current) => ({ ...current, interviewerId: event.target.value }))
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
                   >
                     <option value="">Akun saya</option>
                     {interviewers.map((interviewer) => (
@@ -514,14 +514,14 @@ export function SchedulingWorkspacePage() {
                       setSlotForm((current) => ({ ...current, interviewerId: event.target.value }))
                     }
                     placeholder="ID (opsional)"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
                   />
                 )}
               </label>
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center justify-center gap-1.5 self-end rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:bg-slate-300"
+                className="inline-flex items-center justify-center gap-1.5 self-end rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:bg-stone-300"
               >
                 <Plus size={16} />
                 Tambah Slot
@@ -529,13 +529,13 @@ export function SchedulingWorkspacePage() {
             </form>
 
             {slots.length === 0 ? (
-              <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
+              <p className="rounded-lg bg-stone-50 p-4 text-sm text-stone-500">
                 Belum ada slot jadwal interviewer untuk lowongan ini.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                  <thead className="border-b border-stone-200 text-xs uppercase text-stone-500">
                     <tr>
                       <th className="px-3 py-2">Waktu</th>
                       <th className="px-3 py-2">Pewawancara</th>
@@ -544,20 +544,20 @@ export function SchedulingWorkspacePage() {
                       <th className="px-3 py-2 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-stone-100">
                     {slots.map((slot) => (
                       <tr key={slot.id}>
-                        <td className="px-3 py-3 font-medium text-slate-800">{formatSlot(slot)}</td>
-                        <td className="px-3 py-3 text-slate-600">
+                        <td className="px-3 py-3 font-medium text-stone-800">{formatSlot(slot)}</td>
+                        <td className="px-3 py-3 text-stone-600">
                           {slot.interviewer_name || `#${slot.interviewer_id}`}
                         </td>
-                        <td className="px-3 py-3 text-slate-600">{slot.location_or_link}</td>
+                        <td className="px-3 py-3 text-stone-600">{slot.location_or_link}</td>
                         <td className="px-3 py-3">
                           <span
                             className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                               slot.is_booked
                                 ? "bg-emerald-100 text-emerald-800"
-                                : "bg-slate-100 text-slate-700"
+                                : "bg-stone-100 text-stone-700"
                             }`}
                           >
                             {slot.is_booked ? "Dipesan" : "Tersedia"}
@@ -587,16 +587,16 @@ export function SchedulingWorkspacePage() {
             )}
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <section className="surface-card p-5">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <MessageCircle className="text-indigo-600" size={19} />
-                  <h2 className="text-lg font-bold text-slate-900">
+                  <MessageCircle className="text-brand-600" size={19} />
+                  <h2 className="text-lg font-bold text-stone-900">
                     Undangan &amp; Follow-up Kandidat
                   </h2>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-stone-500">
                   Kirim undangan berbasis token, pantau konfirmasi, dan eskalasi pertanyaan sensitif
                   ke HR.
                 </p>
@@ -614,7 +614,7 @@ export function SchedulingWorkspacePage() {
                 <button
                   type="button"
                   onClick={() => setShowInviteModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-700"
                 >
                   + Kirim Undangan Jadwal
                 </button>
@@ -622,7 +622,7 @@ export function SchedulingWorkspacePage() {
             </div>
 
             {reminderResult && (
-              <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+              <div className="mb-4 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs text-stone-700">
                 Hasil reminder terakhir: dipindai: {reminderResult.scanned ?? 0}, H-1 dikirim:{" "}
                 {reminderResult.h1_sent ?? reminderResult.h1 ?? 0}, H-2 jam dikirim:{" "}
                 {reminderResult.h2h_sent ?? reminderResult.h2h ?? 0}.
@@ -630,7 +630,7 @@ export function SchedulingWorkspacePage() {
             )}
 
             {invites.length === 0 ? (
-              <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
+              <p className="rounded-lg bg-stone-50 p-4 text-sm text-stone-500">
                 Belum ada undangan jadwal untuk lowongan ini.
               </p>
             ) : (
@@ -641,11 +641,11 @@ export function SchedulingWorkspacePage() {
                   const replyResult = replyResults[invite.id];
                   const canDownload = Boolean(invite.booked_slot_id && invite.interview_id);
                   return (
-                    <article key={invite.id} className="rounded-xl border border-slate-200 p-4">
+                    <article key={invite.id} className="rounded-xl border border-stone-200 p-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-semibold text-slate-900">
+                            <h3 className="font-semibold text-stone-900">
                               {candidateLabel(invite)}
                             </h3>
                             <span
@@ -654,7 +654,7 @@ export function SchedulingWorkspacePage() {
                               {badge.label}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-xs text-stone-500">
                             Undangan #{invite.id} • Kanal:{" "}
                             {CHANNEL_LABELS[invite.channel as InviteChannel] || invite.channel} •{" "}
                             Follow-up: {invite.followup_count}x • Dibuat{" "}
@@ -681,7 +681,7 @@ export function SchedulingWorkspacePage() {
                         <button
                           type="button"
                           onClick={() => void handleCopyBookingLink(invite)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
                         >
                           <Copy size={14} />
                           Salin Link Booking
@@ -690,7 +690,7 @@ export function SchedulingWorkspacePage() {
                           type="button"
                           onClick={() => void handleFollowup(invite)}
                           disabled={busy}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 px-3 py-2 text-xs font-medium text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-brand-300 px-3 py-2 text-xs font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-50"
                         >
                           <Send size={14} />
                           Kirim Follow-up
@@ -700,7 +700,7 @@ export function SchedulingWorkspacePage() {
                           onClick={() => void handleDownloadIcs(invite)}
                           disabled={!canDownload}
                           title={canDownload ? "Unduh kalender interview" : "Jadwal belum dikonfirmasi"}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <Download size={14} />
                           Unduh .ICS
@@ -713,7 +713,7 @@ export function SchedulingWorkspacePage() {
                               [invite.id]: !current[invite.id],
                             }))
                           }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
                         >
                           {logOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                           Riwayat Pesan ({invite.messages.length})
@@ -730,13 +730,13 @@ export function SchedulingWorkspacePage() {
                             }))
                           }
                           placeholder="Contoh: Boleh tahu detail tunjangan posisi ini?"
-                          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                          className="flex-1 rounded-lg border border-stone-300 px-3 py-2 text-sm"
                         />
                         <button
                           type="button"
                           onClick={() => void handleCandidateReply(invite)}
                           disabled={busy}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-700 disabled:bg-slate-300"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-800 disabled:bg-stone-300"
                         >
                           <MessageCircle size={14} />
                           Simulasi Balasan Kandidat
@@ -748,7 +748,7 @@ export function SchedulingWorkspacePage() {
                           className={`mt-2 rounded-lg px-3 py-2 text-xs ${
                             replyResult.escalation_notice
                               ? "border border-red-200 bg-red-50 text-red-800"
-                              : "border border-slate-200 bg-slate-50 text-slate-700"
+                              : "border border-stone-200 bg-stone-50 text-stone-700"
                           }`}
                         >
                           {replyResult.escalation_notice
@@ -768,34 +768,31 @@ export function SchedulingWorkspacePage() {
       )}
 
       {showInviteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/40 p-4">
           <form
             onSubmit={handleCreateInvite}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="invite-modal-title"
-            className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
+            role="dialog" aria-modal="true" aria-labelledby="invite-modal-title" className="modal-enter w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
           >
             <div className="mb-4 flex items-center justify-between">
-              <h2 id="invite-modal-title" className="text-lg font-bold text-slate-900">
+              <h2 id="invite-modal-title" className="text-lg font-bold text-stone-900">
                 Kirim Undangan Jadwal
               </h2>
               <button
                 type="button"
                 aria-label="Tutup"
                 onClick={() => setShowInviteModal(false)}
-                className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+                className="rounded-md p-1 text-stone-500 hover:bg-stone-100"
               >
                 <X size={19} />
               </button>
             </div>
 
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-slate-700">Kandidat</span>
+              <span className="mb-1.5 block text-sm font-medium text-stone-700">Kandidat</span>
               <select
                 value={inviteCandidateId}
                 onChange={(event) => setInviteCandidateId(event.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-brand-500"
               >
                 <option value="">Pilih kandidat...</option>
                 {candidates.map((candidate) => (
@@ -809,11 +806,11 @@ export function SchedulingWorkspacePage() {
             </label>
 
             <label className="mt-4 block">
-              <span className="mb-1.5 block text-sm font-medium text-slate-700">Kanal Pengiriman</span>
+              <span className="mb-1.5 block text-sm font-medium text-stone-700">Kanal Pengiriman</span>
               <select
                 value={inviteChannel}
                 onChange={(event) => setInviteChannel(event.target.value as InviteChannel)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-brand-500"
               >
                 <option value="email">Email</option>
                 <option value="whatsapp">WhatsApp</option>
@@ -821,7 +818,7 @@ export function SchedulingWorkspacePage() {
               </select>
             </label>
 
-            <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+            <p className="mt-4 rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">
               Sistem akan membuat tautan booking unik untuk kandidat. Kandidat dapat memilih atau
               mengubah jadwal secara mandiri tanpa login.
             </p>
@@ -830,14 +827,14 @@ export function SchedulingWorkspacePage() {
               <button
                 type="button"
                 onClick={() => setShowInviteModal(false)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={!inviteCandidateId || busy}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:bg-slate-300"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:bg-stone-300"
               >
                 {busy && <Loader2 className="animate-spin" size={15} />}
                 Kirim Undangan

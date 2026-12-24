@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState } from "react";
 import { UploadCloud } from "lucide-react";
 import { getToken } from "../api/client";
 import type { BatchJob } from "../types";
@@ -14,7 +14,6 @@ export function UploadZone({ jobId, onBatchComplete }: Props) {
   const [uploading, setUploading] = useState(false);
   const [batch, setBatch] = useState<BatchJob | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [sseUrl, setSseUrl] = useState<string | null>(null);
 
   async function handleFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
@@ -37,16 +36,14 @@ export function UploadZone({ jobId, onBatchComplete }: Props) {
           const err = await created.json();
           msg = err.detail || msg;
         } catch {
-          // ignore
+          // ignore parse errors
         }
         throw new Error(msg);
       }
       const createdData = await created.json();
       setBatch(createdData);
 
-      // SSE streaming for progress
       if (createdData.status !== "completed" && createdData.status !== "completed_with_errors") {
-        setSseUrl(`/api/batches/${createdData.id}/events`);
         openSseStream(createdData.id);
       } else {
         setUploading(false);
@@ -61,7 +58,7 @@ export function UploadZone({ jobId, onBatchComplete }: Props) {
   function openSseStream(batchId: number) {
     const token = getToken();
     let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
-    let decoder = new TextDecoder();
+    const decoder = new TextDecoder();
     let buffer = "";
 
     fetch(`/api/batches/${batchId}/events`, {
@@ -77,7 +74,6 @@ export function UploadZone({ jobId, onBatchComplete }: Props) {
       })
       .catch((err) => {
         console.error("SSE error:", err);
-        // Fallback: single status fetch
         return fallbackFetch(batchId);
       });
 
@@ -108,7 +104,6 @@ export function UploadZone({ jobId, onBatchComplete }: Props) {
           }
         }
       } catch {
-        // Stream ended or error - fallback
         await fallbackFetch(batchId);
       }
     }
@@ -133,8 +128,16 @@ export function UploadZone({ jobId, onBatchComplete }: Props) {
   const pct = batch && batch.total_files > 0 ? Math.round((batch.processed_files / batch.total_files) * 100) : 0;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-4">
+    <div
+      className={`rounded-xl border-2 border-dashed transition-colors duration-150 overflow-hidden ${
+        dragging
+          ? "border-brand-600 bg-brand-50/75 dark:border-brand-400 dark:bg-brand-950/40"
+          : "border-[#D6D4CC] dark:border-[#343D4F] bg-white dark:bg-[#151921] hover:border-brand-500/80 dark:hover:border-brand-400/70"
+      }`}
+    >
       <div
+        role="button"
+        tabIndex={0}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -146,9 +149,13 @@ export function UploadZone({ jobId, onBatchComplete }: Props) {
           handleFiles(e.dataTransfer.files);
         }}
         onClick={() => inputRef.current?.click()}
-        className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition ${
-          dragging ? "border-indigo-500 bg-indigo-50" : "border-slate-300 hover:border-indigo-400"
-        }`}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        className="px-6 py-7 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
       >
         <input
           ref={inputRef}
@@ -158,31 +165,53 @@ export function UploadZone({ jobId, onBatchComplete }: Props) {
           className="hidden"
           onChange={(e) => handleFiles(e.target.files)}
         />
-        <UploadCloud className="w-8 h-8 mx-auto text-indigo-600 mb-2" />
-        <p className="text-sm font-medium text-slate-800">
+        <span
+          className={`w-10 h-10 mx-auto mb-3 rounded-lg flex items-center justify-center transition-colors ${
+            dragging
+              ? "bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-300"
+              : "bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400"
+          }`}
+        >
+          <UploadCloud className="w-5 h-5" />
+        </span>
+        <p className="text-sm font-medium text-[#171715] dark:text-[#F2F4F7]">
           Drag & drop banyak CV (PDF, DOCX, JPG/PNG) atau file ZIP di sini
         </p>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-[#6E6D66] dark:text-[#7C8594] mt-1">
           Maks. 10 MB/file atau 100 MB/ZIP. Duplikat otomatis dilewati berdasarkan SHA-256.
         </p>
       </div>
 
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      {(error || batch) && (
+        <div className="border-t border-[#E5E4DE] dark:border-[#252C3A] bg-[#F6F5F1]/70 dark:bg-[#1B202B]/70 px-5 py-3.5 space-y-2">
+          {error && <p className="text-xs font-medium text-red-700 dark:text-red-400">{error}</p>}
 
-      {batch && (
-        <div className="mt-4 space-y-1.5">
-          <div className="flex justify-between text-xs text-slate-600">
-            <span>
-              Batch #{batch.id}: {batch.status} ({batch.processed_files}/{batch.total_files} file)
-            </span>
-            <span>
-              Gagal: {batch.failed_files} | Duplikat dilewati: {batch.skipped_duplicates}
-            </span>
-          </div>
-          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full bg-indigo-600 transition-all" style={{ width: `${pct}%` }} />
-          </div>
-          {uploading && <p className="text-xs text-indigo-600">Sedang memproses CV di background...</p>}
+          {batch && (
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57564F] dark:text-[#9AA3B2]">
+                <span className="tabular-nums">
+                  <span className="font-mono font-medium text-[#171715] dark:text-[#F2F4F7]">
+                    Batch #{batch.id}
+                  </span>
+                  : {batch.status} ({batch.processed_files}/{batch.total_files} file)
+                </span>
+                <span className="font-mono tabular-nums text-[#6E6D66] dark:text-[#7C8594]">
+                  {pct}% | Gagal: {batch.failed_files} | Duplikat: {batch.skipped_duplicates}
+                </span>
+              </div>
+              <div className="w-full h-1.5 bg-[#E5E4DE] dark:bg-[#252C3A] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-brand-600 dark:bg-brand-400 transition-all duration-300"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              {uploading && (
+                <p className="text-xs text-brand-700 dark:text-brand-400">
+                  Sedang memproses CV di background...
+                </p>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

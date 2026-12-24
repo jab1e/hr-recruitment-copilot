@@ -6,11 +6,11 @@ import { useAuth } from "../hooks/useAuth";
 import type { DashboardOverview, JobWithStats, User } from "../types";
 
 const FUNNEL_STAGES = [
-  { key: "new", label: "Baru", color: "bg-slate-400" },
-  { key: "screened", label: "Discreening", color: "bg-sky-500" },
-  { key: "shortlisted", label: "Shortlisted", color: "bg-indigo-500" },
-  { key: "interview", label: "Interview", color: "bg-violet-500" },
-  { key: "offer", label: "Offering", color: "bg-emerald-500" },
+  { key: "new", label: "Baru", color: "bg-stone-400" },
+  { key: "screened", label: "Discreening", color: "bg-sky-600" },
+  { key: "shortlisted", label: "Shortlisted", color: "bg-brand-600" },
+  { key: "interview", label: "Interview", color: "bg-brand-700" },
+  { key: "offer", label: "Offering", color: "bg-emerald-600" },
 ] as const;
 
 export function JobsDashboardPage() {
@@ -71,6 +71,17 @@ export function JobsDashboardPage() {
     }
   }, [isHrAdmin]);
 
+  useEffect(() => {
+    if (!showModal) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setShowModal(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showModal]);
+
   async function handleAssignHiringManager(jobId: number, hmId: number | null) {
     await apiFetch(`/jobs/${jobId}`, {
       method: "PATCH",
@@ -117,15 +128,17 @@ export function JobsDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Daftar Lowongan & Pipeline</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">
+            Daftar Lowongan & Pipeline
+          </h1>
+          <p className="text-sm text-stone-500 dark:text-stone-400">
             Ringkasan eksekutif rekrutmen, funnel konversi kandidat, dan modul operasional HR.
           </p>
         </div>
         {isHrAdmin && (
           <button
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+            className="btn-primary inline-flex items-center gap-1.5 text-sm"
           >
             <Plus className="w-4 h-4" />
             Buat Lowongan
@@ -134,10 +147,12 @@ export function JobsDashboardPage() {
       </div>
 
       {/* Filter Bar & Executive Exports */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-end justify-between gap-3">
+      <div className="surface-card p-4 flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-3">
           <label className="block">
-            <span className="block text-[11px] font-medium text-slate-500 mb-1">Departemen</span>
+            <span className="block text-[11px] font-medium text-stone-500 dark:text-stone-400 mb-1">
+              Departemen
+            </span>
             <select
               value={filterDept}
               onChange={(e) => {
@@ -145,7 +160,7 @@ export function JobsDashboardPage() {
                 setFilterDept(v);
                 void loadOverview(v, filterFrom, filterTo);
               }}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+              className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm bg-white text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
             >
               <option value="">Semua Departemen</option>
               {(overview?.departments || []).map((d) => (
@@ -156,7 +171,9 @@ export function JobsDashboardPage() {
             </select>
           </label>
           <label className="block">
-            <span className="block text-[11px] font-medium text-slate-500 mb-1">Dari Tanggal</span>
+            <span className="block text-[11px] font-medium text-stone-500 dark:text-stone-400 mb-1">
+              Dari Tanggal
+            </span>
             <input
               type="date"
               value={filterFrom}
@@ -165,11 +182,13 @@ export function JobsDashboardPage() {
                 setFilterFrom(v);
                 void loadOverview(filterDept, v, filterTo);
               }}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm bg-white text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
             />
           </label>
           <label className="block">
-            <span className="block text-[11px] font-medium text-slate-500 mb-1">Sampai Tanggal</span>
+            <span className="block text-[11px] font-medium text-stone-500 dark:text-stone-400 mb-1">
+              Sampai Tanggal
+            </span>
             <input
               type="date"
               value={filterTo}
@@ -178,7 +197,7 @@ export function JobsDashboardPage() {
                 setFilterTo(v);
                 void loadOverview(filterDept, filterFrom, v);
               }}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm bg-white text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
             />
           </label>
           {(filterDept || filterFrom || filterTo) && (
@@ -190,7 +209,7 @@ export function JobsDashboardPage() {
                 setFilterTo("");
                 void loadOverview("", "", "");
               }}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+              className="btn-secondary px-3 py-1.5 text-xs"
             >
               Reset
             </button>
@@ -205,7 +224,7 @@ export function JobsDashboardPage() {
                 "laporan_eksekutif_hr.xlsx"
               )
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+            className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
           >
             <Download className="w-3.5 h-3.5" />
             Ekspor Excel
@@ -218,7 +237,7 @@ export function JobsDashboardPage() {
                 "laporan_eksekutif_hr.pdf"
               )
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700"
+            className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
           >
             <Download className="w-3.5 h-3.5" />
             Ekspor PDF
@@ -249,33 +268,48 @@ export function JobsDashboardPage() {
 
       {/* 4 KPI Summary Cards */}
       {loadingOverview ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className="bg-white border border-slate-200 rounded-xl p-4 h-24 animate-pulse"
-            />
-          ))}
+        <div className="space-y-3" aria-busy="true" aria-live="polite">
+          <p className="text-xs text-stone-500 dark:text-stone-400">
+            Memuat ringkasan metrik rekrutmen...
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="surface-card p-4 h-24 bg-stone-50/80 dark:bg-stone-900/60"
+              />
+            ))}
+          </div>
         </div>
       ) : overview ? (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-start justify-between">
+            <div className="surface-card p-4 flex items-start justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-500">Lowongan Aktif</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">{overview.open_jobs}</p>
-                <p className="text-xs text-slate-500 mt-1">dari {overview.total_jobs} total posisi</p>
+                <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
+                  Lowongan Aktif
+                </p>
+                <p className="text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
+                  {overview.open_jobs}
+                </p>
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 tabular-nums">
+                  dari {overview.total_jobs} total posisi
+                </p>
               </div>
-              <div className="p-2 rounded-lg bg-indigo-50 text-indigo-700">
+              <div className="p-2 rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
                 <Briefcase className="w-5 h-5" />
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-start justify-between">
+            <div className="surface-card p-4 flex items-start justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-500">Total Kandidat</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">{overview.total_candidates}</p>
-                <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1 font-medium">
+                <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
+                  Total Kandidat
+                </p>
+                <p className="text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
+                  {overview.total_candidates}
+                </p>
+                <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-1 font-medium tabular-nums">
                   {strongMatch} Strong Match
                 </p>
               </div>
@@ -284,30 +318,34 @@ export function JobsDashboardPage() {
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-start justify-between">
+            <div className="surface-card p-4 flex items-start justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-500">Interview & Jadwal</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">{overview.total_interviews}</p>
-                <p className="text-xs text-slate-500 mt-1">
-                  {overview.finalized_scorecards} scorecard • {overview.active_invites} undangan aktif
+                <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
+                  Interview & Jadwal
+                </p>
+                <p className="text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
+                  {overview.total_interviews}
+                </p>
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 tabular-nums">
+                  {overview.finalized_scorecards} scorecard · {overview.active_invites} undangan aktif
                 </p>
               </div>
-              <div className="p-2 rounded-lg bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">
+              <div className="p-2 rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
                 <Calendar className="w-5 h-5" />
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-start justify-between">
+            <div className="surface-card p-4 flex items-start justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
                   {isHrAdmin ? "Operasional HR" : "Dokumen Kebijakan"}
                 </p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">
+                <p className="text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
                   {isHrAdmin ? overview.onboarding_active : overview.total_policy_docs}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 tabular-nums">
                   {isHrAdmin
-                    ? `${overview.total_letters} surat • ${overview.total_policy_docs} kebijakan`
+                    ? `${overview.total_letters} surat · ${overview.total_policy_docs} kebijakan`
                     : "dokumen tersedia di Copilot"}
                 </p>
               </div>
@@ -319,13 +357,13 @@ export function JobsDashboardPage() {
 
           {/* Visual Recruitment Conversion Funnel & Match Tier Distribution */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-indigo-600" />
-                  Funnel Konversi Pipeline
+            <div className="lg:col-span-2 surface-card p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-brand-700 dark:text-brand-400" />
+                  Seberapa lancar kandidat bergerak di pipeline?
                 </h2>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">
                   Total: {totalCandidates} kandidat
                 </span>
               </div>
@@ -338,14 +376,16 @@ export function JobsDashboardPage() {
                   return (
                     <div key={stage.key} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-slate-700">{stage.label}</span>
-                        <span className="text-slate-500">
-                          <strong className="text-slate-900">{count}</strong> kandidat ({convPct}%)
+                        <span className="font-medium text-stone-700 dark:text-stone-300">
+                          {stage.label}
+                        </span>
+                        <span className="text-stone-500 dark:text-stone-400 tabular-nums">
+                          <strong className="text-stone-900 dark:text-stone-100">{count}</strong> kandidat ({convPct}%)
                         </span>
                       </div>
-                      <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                      <div className="w-full h-2.5 rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${stage.color} transition-all duration-300`}
+                          className={`h-full rounded-full ${stage.color} transition-all duration-500 ease-out`}
                           style={{ width: `${count > 0 ? Math.max(widthPct, 4) : 0}%` }}
                         />
                       </div>
@@ -355,59 +395,67 @@ export function JobsDashboardPage() {
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4 flex flex-col justify-between">
+            <div className="surface-card p-5 space-y-4 flex flex-col justify-between">
               <div className="space-y-3">
-                <h2 className="text-sm font-semibold text-slate-900">Distribusi Match Tier</h2>
+                <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                  Bagaimana kualitas kecocokan kandidat?
+                </h2>
                 {totalTiered === 0 ? (
-                  <p className="text-xs text-slate-500 py-6 text-center">
+                  <p className="text-xs text-stone-500 dark:text-stone-400 py-6 text-center">
                     Belum ada hasil screening CV untuk diringkas.
                   </p>
                 ) : (
                   <>
-                    <div className="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-100">
+                    <div className="w-full h-3.5 rounded-full overflow-hidden flex bg-stone-100 dark:bg-stone-800">
                       <div
-                        className="bg-emerald-500 h-full"
+                        className="bg-emerald-600 h-full transition-all duration-500 ease-out"
                         style={{ width: `${(strongMatch / totalTiered) * 100}%` }}
                         title={`Strong Match: ${strongMatch}`}
                       />
                       <div
-                        className="bg-amber-400 h-full"
+                        className="bg-amber-400 h-full transition-all duration-500 ease-out"
                         style={{ width: `${(potentialMatch / totalTiered) * 100}%` }}
                         title={`Potential: ${potentialMatch}`}
                       />
                       <div
-                        className="bg-slate-400 h-full"
+                        className="bg-stone-400 h-full transition-all duration-500 ease-out"
                         style={{ width: `${(needsReview / totalTiered) * 100}%` }}
                         title={`Needs Review: ${needsReview}`}
                       />
                     </div>
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-2 text-slate-700">
-                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                        <span className="flex items-center gap-2 text-stone-700 dark:text-stone-300">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
                           Strong Match
                         </span>
-                        <span className="font-semibold text-slate-900">{strongMatch}</span>
+                        <span className="font-semibold text-stone-900 dark:text-stone-100 tabular-nums">
+                          {strongMatch}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-2 text-slate-700">
+                        <span className="flex items-center gap-2 text-stone-700 dark:text-stone-300">
                           <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
                           Potential
                         </span>
-                        <span className="font-semibold text-slate-900">{potentialMatch}</span>
+                        <span className="font-semibold text-stone-900 dark:text-stone-100 tabular-nums">
+                          {potentialMatch}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-2 text-slate-700">
-                          <span className="w-2.5 h-2.5 rounded-full bg-slate-400" />
+                        <span className="flex items-center gap-2 text-stone-700 dark:text-stone-300">
+                          <span className="w-2.5 h-2.5 rounded-full bg-stone-400" />
                           Needs Review
                         </span>
-                        <span className="font-semibold text-slate-900">{needsReview}</span>
+                        <span className="font-semibold text-stone-900 dark:text-stone-100 tabular-nums">
+                          {needsReview}
+                        </span>
                       </div>
                     </div>
                   </>
                 )}
               </div>
-              <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+              <div className="pt-3 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 tabular-nums">
                 <span>Rejected: {overview.pipeline_funnel?.rejected ?? 0}</span>
                 <span>On Hold: {overview.pipeline_funnel?.on_hold ?? 0}</span>
               </div>
@@ -417,67 +465,72 @@ export function JobsDashboardPage() {
       ) : null}
 
       {jobs.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
+        <div className="surface-card p-10 text-center text-sm text-stone-500 dark:text-stone-400">
           Belum ada lowongan aktif.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {jobs.map((job) => (
-            <div
-              key={job.id}
-              className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
-            >
+            <div key={job.id} className="surface-card p-5 space-y-4">
               <div className="flex items-start justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900">{job.title}</h2>
-                  <p className="text-xs text-slate-500">
-                    {job.department || "Umum"} • {job.level || "-"}
+                  <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">
+                    {job.title}
+                  </h2>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                    {job.department || "Umum"} · {job.level || "-"}
                   </p>
                 </div>
-                <span className="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">
+                <span className="text-xs px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 font-medium dark:bg-stone-800 dark:text-stone-300">
                   Rubrik: {job.rubric_status || "Belum ada"}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-lg p-3 text-xs">
+              <div className="grid grid-cols-3 gap-2 text-center bg-stone-50 dark:bg-stone-800/60 rounded-lg p-3 text-xs">
                 <div>
-                  <div className="text-lg font-bold text-slate-900">{job.candidate_count}</div>
-                  <div className="text-slate-500">Total CV</div>
+                  <div className="text-lg font-bold text-stone-900 dark:text-stone-100 tabular-nums">
+                    {job.candidate_count}
+                  </div>
+                  <div className="text-stone-500 dark:text-stone-400">Total CV</div>
                 </div>
                 <div>
-                  <div className="text-lg font-bold text-emerald-600">{job.strong_match_count}</div>
-                  <div className="text-slate-500">Strong Match</div>
+                  <div className="text-lg font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                    {job.strong_match_count}
+                  </div>
+                  <div className="text-stone-500 dark:text-stone-400">Strong Match</div>
                 </div>
                 <div>
-                  <div className="text-lg font-bold text-indigo-600">{job.shortlisted_count}</div>
-                  <div className="text-slate-500">Shortlisted</div>
+                  <div className="text-lg font-bold text-brand-700 dark:text-brand-300 tabular-nums">
+                    {job.shortlisted_count}
+                  </div>
+                  <div className="text-stone-500 dark:text-stone-400">Shortlisted</div>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
                 <Link
                   to={`/jobs/${job.id}/rubric`}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+                  className="btn-secondary flex-1 inline-flex items-center justify-center gap-1.5 text-xs"
                 >
                   <ClipboardList className="w-4 h-4" />
                   JD & Rubrik
                 </Link>
                 <Link
                   to={`/jobs/${job.id}/screening`}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700"
+                  className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 text-xs"
                 >
                   <Users className="w-4 h-4" />
                   Screening CV
                 </Link>
                 <Link
                   to={`/jobs/${job.id}/interviews`}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-indigo-200 text-indigo-700 text-xs font-medium hover:bg-indigo-50"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-brand-200 text-brand-700 text-xs font-medium hover:bg-brand-50 transition-colors dark:border-brand-800 dark:text-brand-300 dark:hover:bg-brand-950/40"
                 >
                   Interview
                 </Link>
                 <Link
                   to={`/jobs/${job.id}/scheduling`}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-indigo-200 text-indigo-700 text-xs font-medium hover:bg-indigo-50"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-brand-200 text-brand-700 text-xs font-medium hover:bg-brand-50 transition-colors dark:border-brand-800 dark:text-brand-300 dark:hover:bg-brand-950/40"
                 >
                   <Calendar className="w-4 h-4" />
                   Penjadwalan
@@ -495,7 +548,7 @@ export function JobsDashboardPage() {
                         e.target.value ? parseInt(e.target.value, 10) : null
                       )
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
                     aria-label="Assign Hiring Manager"
                   >
                     <option value="" disabled>
@@ -515,31 +568,44 @@ export function JobsDashboardPage() {
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/45 px-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowModal(false);
+          }}
+        >
           <form
             onSubmit={handleCreate}
-            className="w-full max-w-lg bg-white rounded-xl p-6 space-y-4 shadow-xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-job-modal-title"
+            className="modal-enter w-full max-w-lg surface-card p-6 space-y-4 shadow-xl"
           >
-            <h2 className="text-lg font-semibold text-slate-900">Buat Lowongan Baru</h2>
+            <h2
+              id="create-job-modal-title"
+              className="text-lg font-semibold text-stone-900 dark:text-stone-100"
+            >
+              Buat Lowongan Baru
+            </h2>
             <input
               required
               placeholder="Judul Posisi (mis. Backend Engineer)"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
             />
             <div className="grid grid-cols-2 gap-3">
               <input
                 placeholder="Departemen (mis. Engineering)"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
               />
               <input
                 placeholder="Level (mis. Senior)"
                 value={level}
                 onChange={(e) => setLevel(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
               />
             </div>
             <textarea
@@ -547,13 +613,13 @@ export function JobsDashboardPage() {
               placeholder="Brief singkat kebutuhan hiring manager..."
               value={jdMarkdown}
               onChange={(e) => setJdMarkdown(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
             />
             {isHrAdmin && (
               <div>
                 <label
                   htmlFor="assign-hiring-manager"
-                  className="block text-sm text-slate-600 font-medium mb-1"
+                  className="block text-sm text-stone-600 dark:text-stone-400 font-medium mb-1"
                 >
                   Assign Hiring Manager
                 </label>
@@ -563,7 +629,7 @@ export function JobsDashboardPage() {
                   onChange={(e) =>
                     setSelectedHmId(e.target.value ? parseInt(e.target.value, 10) : null)
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-100"
                 >
                   <option value="" disabled>
                     -- Pilih Hiring Manager --
@@ -580,14 +646,11 @@ export function JobsDashboardPage() {
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="px-4 py-2 rounded-lg border border-slate-300 text-sm"
+                className="btn-secondary text-sm"
               >
                 Batal
               </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium"
-              >
+              <button type="submit" className="btn-primary text-sm">
                 Simpan
               </button>
             </div>
